@@ -4,6 +4,15 @@ Use these gates as the completion contract for every substantive review. A gate
 may be marked `passed`, `passed with limitations`, or `blocked`. Do not silently
 continue through a blocked gate.
 
+Before delivery, aggregate the evidence through
+`scripts/validate_review_completion.py` using
+`assets/review-completion-gate-template.json`. A machine check cannot establish
+substantive legal quality, so the configured judgment gates must identify the
+reviewing agent or designated reviewer and the evidence checked. They do not
+require the user to complete a separate form. Only an aggregate `passed` result permits an
+unqualified completion statement. `passed_with_limitations` requires prominent
+limitation disclosure; `blocked` prohibits any completion statement.
+
 ## Gate 0: Matter and Authority
 
 Pass only when the user instructions and file package establish, or the user

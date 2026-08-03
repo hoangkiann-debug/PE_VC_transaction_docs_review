@@ -1,14 +1,13 @@
 ---
 name: pe-vc-transaction-docs-review
-slug: pe-vc-transaction-docs-review
-version: 0.1.12
-displayName: "PE/VC私募交易文件审阅"
-summary: "面向未上市公司股权融资，覆盖初稿、红线稿、跨文件冲突、市场惯例与重大问题清单。"
-tags: ["法律", "PE/VC", "股权融资", "交易文件审阅"]
-homepage: "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review"
 description: "面向未上市公司股权融资的专业交易文件审阅能力。适用于境内人民币架构及红筹/VIE 美元架构（尽管当前使用比例有所下降）；支持公司/创始人方、投资人、领投/跟投及战略投资人等不同立场；可审阅首轮整套文件初稿，跟踪后续多轮红线版本，并核验跨文件之间的冲突；可输出完整的修改意见与建议、修订后版本、问题清单以及 Major Issue List（重大问题清单）等；突出优势是结合大量同类市场项目的统计数据，对于同一核心条款，不仅可提示市场主流做法与写法，还能提供不同做法的大致市场采用比例，并进一步给出相应的谈判建议。适用于增资协议、认购协议、股东协议、公司章程、SPA、SHA、IRA、M&A/M&AA、term sheet、side letter及Track Changes。基金设立备案、纯AMAC事项、破产重整投资、单独许可/BD合同及已上市公司证券争议不属于主要适用范围，除非与本次未上市公司投融资协议审阅直接相关。"
 license: Apache-2.0
 metadata:
+  slug: "pe-vc-transaction-docs-review"
+  version: "0.1.14"
+  display-name: "[Gardner's Vault] PE/VC私募交易文件审阅"
+  summary: "面向未上市公司股权融资，覆盖初稿、红线稿、跨文件冲突、市场惯例与重大问题清单。"
+  tags: "法律, PE/VC, 股权融资, 交易文件审阅"
   short-description: "PE/VC未上市公司股权融资文件审阅与谈判辅助"
   creator: "Gardner's Vault"
   maintainer: "Gardner's Vault"
@@ -20,7 +19,7 @@ metadata:
   languages: "zh-CN, en"
 ---
 
-# PE/VC私募交易文件审阅
+# [Gardner's Vault] PE/VC私募交易文件审阅
 
 ## 创建与维护
 
@@ -213,9 +212,9 @@ metadata:
 13. 按用户立场使用 `references/party-side-positions.md`。
 14. 按 `references/output-templates.md` 和 `references/comment-only-review-mode.md` 交付；需要查看成品形态时读取 `references/complete-output-example.md`。Word批注必须锚定当前可见正文中的唯一原文片段，并另存输出文件，不覆盖源文件。
 15. 首轮重大问题生成 Major Issue List；后续轮次使用 `scripts/update_major_issue_list.py` 保持 Issue ID 稳定并更新状态。状态必须遵循用户指定口径；对方在收到我方立场后返还的版本中明确保留争议文本时，标记为 Rejected，而不是 Open。
-16. 交付前使用 `scripts/validate_issue_log.py`、`scripts/validate_major_issue_list.py` 和 `scripts/validate_skill_consistency.py` 完成适用的质量检查；使用进度文件时同步标记已完成阶段和产物。中断后先运行 `scripts/review_checkpoint.py resume` 核验源文件指纹，再从首个未完成或已失效阶段继续，不重复已完成的外部动作。
+16. 交付前使用 `scripts/validate_issue_log.py`、`scripts/validate_major_issue_list.py` 和 `scripts/validate_skill_consistency.py` 完成适用的质量检查；再依据 `assets/review-completion-gate-template.json` 建立本事项总质检配置，并运行 `scripts/validate_review_completion.py`。只有状态为 `passed` 时才可无保留地表述“审阅完成”；`passed_with_limitations` 必须在交付首页突出披露限制；`blocked` 时不得作出任何完成表述。使用进度文件时同步标记已完成阶段和产物。中断后先运行 `scripts/review_checkpoint.py resume` 核验源文件指纹，再从首个未完成或已失效阶段继续，不重复已完成的外部动作。
 
-以上16步各自都是自动保存点。长文件包在每完成一个文件或一个条款族后，还应运行 `scripts/review_checkpoint.py autosave` 记录稳定编号和产物路径；不等待整套审阅结束才保存。进度文件不得写入合同正文、批注内容或审阅结论，只保存文件指纹、阶段状态、已完成单元的稳定编号和产物路径。OCR自动尝试全部可用本地引擎后仍失败时，必须立即输出 `OCR-MANUAL-001` 的三项替代材料清单并继续其他文件，不得停在技术错误上。
+以上16步各自都是自动保存点。长文件包在每完成一个文件或一个条款族后，还应运行 `scripts/review_checkpoint.py autosave` 记录稳定编号和产物路径；不等待整套审阅结束才保存。确实不适用的阶段使用 `review_checkpoint.py skip --reason` 明确标记，不得让它保持 `pending`；有限完成的阶段使用 `complete --limitation` 记录限制。进度文件不得写入合同正文、批注内容或审阅结论，只保存文件指纹、阶段状态、已完成单元的稳定编号和产物路径。OCR自动尝试全部可用本地引擎后仍失败时，必须立即输出 `OCR-MANUAL-001` 的三项替代材料清单并继续其他文件，不得停在技术错误上。
 
 
 ## 每项审阅意见的最低内容
@@ -300,6 +299,7 @@ metadata:
 ## 质量与安全边界
 
 - `references/review-quality-gates.md` 是完成标准：文件不可读、后续轮次缺基线却作接受/拒绝结论、或只依据未核验/草案来源作法律结论，均不算审阅完成。
+- `scripts/validate_review_completion.py` 是最终完成状态的统一闸门：它汇总事项身份、源文件指纹、16个阶段、问题清单、重大问题清单、跨文件检查、Word批注完整性、交付文件、限制披露及判断性质量复核。该复核由审阅Agent自动填写证据，不要求用户另行操作；任一必需检查失败即返回 `blocked`。
 - 已上市公司自身的对赌、回购或证券争议不进入本 Skill；未上市目标公司的Pre-IPO特殊权利安排，以及上市公司作为投资人投资未上市目标公司，仍可适用。
 - 涉及中国法律相关事项，请咨询执业中国律师；涉及非中国法管辖事项，请咨询相应法域的执业律师。
 - 不默认缺失的披露函、章程、side letter、ESOP、VIE文件或批准文件“没有问题”。

@@ -109,7 +109,12 @@ def invalidate_after_source_change(state: dict[str, object]) -> None:
         return
     for stage in STAGES[1:]:
         record = stages.get(stage)
-        if isinstance(record, dict) and record.get("status") in {"completed", "in_progress"}:
+        if isinstance(record, dict) and record.get("status") in {
+            "completed",
+            "completed_with_limitations",
+            "not_applicable",
+            "in_progress",
+        }:
             record["status"] = "stale"
             record["updated_at"] = now()
     state["last_error"] = {
@@ -159,6 +164,12 @@ def main() -> int:
     complete.add_argument("state", type=Path)
     complete.add_argument("stage", choices=STAGES)
     complete.add_argument("--artifact", action="append", default=[])
+    complete.add_argument("--limitation")
+
+    skip = sub.add_parser("skip")
+    skip.add_argument("state", type=Path)
+    skip.add_argument("stage", choices=STAGES)
+    skip.add_argument("--reason", required=True)
 
     autosave = sub.add_parser("autosave")
     autosave.add_argument("state", type=Path)
@@ -199,14 +210,28 @@ def main() -> int:
                         if unit not in completed_units:
                             completed_units.append(unit)
                 state["stages"][args.stage] = {
-                    "status": "completed" if args.command == "complete" else "in_progress",
+                    "status": (
+                        "completed_with_limitations"
+                        if args.command == "complete" and args.limitation
+                        else ("completed" if args.command == "complete" else "in_progress")
+                    ),
                     "updated_at": now(),
                     "completed_units": completed_units,
                 }
+                if args.command == "complete" and args.limitation:
+                    state["stages"][args.stage]["limitation"] = args.limitation
                 artifacts = state.setdefault("artifacts", [])
                 for artifact in args.artifact:
                     if artifact not in artifacts:
                         artifacts.append(artifact)
+                state["last_error"] = None
+                write_state(args.state, state)
+            elif args.command == "skip":
+                state["stages"][args.stage] = {
+                    "status": "not_applicable",
+                    "updated_at": now(),
+                    "reason": args.reason,
+                }
                 state["last_error"] = None
                 write_state(args.state, state)
             elif args.command == "fail":

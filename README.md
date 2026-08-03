@@ -48,6 +48,12 @@ Gardner's Vault 将根据重要法律规则、市场实践及平台兼容性的�
 
 将仓库中的 `skill/pe-vc-transaction-docs-review` 目录复制或链接到 Codex 的 Skills 目录，然后调用 `$pe-vc-transaction-docs-review`。
 
+GitHub Release 同时提供 Codex 标准包和 SkillHub/WorkBuddy 扩展元数据包，请按文件名选择对应版本。需要启用Word原生批注、模拟文档评测等可选能力时，安装 `requirements-optional.txt` 中列明的组件。
+
+## 质量控制
+
+每次代码更新均通过 GitHub Actions 自动检查标准元数据、回归测试和跨文件一致性。具体交易审阅在交付前使用 `scripts/validate_review_completion.py` 汇总源文件指纹、审阅阶段、问题清单、重大问题清单、跨文件检查、批注完整性、交付文件和限制披露；检查被阻断时不得表述为审阅完成。
+
 ## 使用示例
 
 ```text

@@ -75,6 +75,7 @@
 
 - 核心审阅默认使用本地文件和Skill内置数据，不以任何境外API或外部数据库可用为前提。
 - `scripts/runtime_self_check.py --format json` 在处理用户文件前检查Python版本、核心数据及可选组件；该检查不联网，也不读取用户交易文件。
+- `scripts/validate_review_completion.py` 在交付前汇总全部必要证据。使用 `assets/review-completion-gate-template.json` 填入当前事项的文件和产物路径；结果为 `blocked` 时不得表述审阅完成，结果为 `passed_with_limitations` 时必须显著披露限制。
 - 文档提取、版本比较、市场查询、法律依据查询和输出校验均在命令行边界捕获可预见异常，返回非零状态及简短错误信息，不向用户倾倒堆栈。
 - 输入文件不存在、参数错误或核心数据损坏时停止受影响步骤并标记 `RUNTIME-001`；其他可读文件仍继续处理。
 - DOCX结构损坏或XML不完整时，文档提取器捕获异常并返回结构化读取失败；自动建议重新导出Word、另存为可搜索PDF或提供纯文本，不把损坏文件当成无问题。

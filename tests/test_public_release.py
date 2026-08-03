@@ -31,8 +31,14 @@ def load_module(name: str):
 class PublicReleaseTests(unittest.TestCase):
     def test_identity_and_required_files(self):
         text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        self.assertTrue(text.startswith("---\nname: pe-vc-transaction-docs-review\n"))
-        self.assertIn("# PE/VC私募交易文件审阅", text)
+        self.assertTrue(text.startswith("---\nname: pe-vc-transaction-docs-review\ndescription:"))
+        frontmatter = text.split("\n---\n", 1)[0]
+        self.assertNotIn("\nslug:", frontmatter)
+        self.assertNotIn("\nversion:", frontmatter)
+        self.assertIn('  slug: "pe-vc-transaction-docs-review"', frontmatter)
+        self.assertRegex(frontmatter, r'(?m)^  version: "[^"]+"$')
+        self.assertIn('  display-name: "[Gardner\'s Vault] PE/VC私募交易文件审阅"', frontmatter)
+        self.assertIn("# [Gardner's Vault] PE/VC私募交易文件审阅", text)
         self.assertIn("creator: \"Gardner's Vault\"", text)
         self.assertIn("maintainer: \"Gardner's Vault\"", text)
         self.assertIn('copyright-holder: "Jiang Tao"', text)
@@ -50,8 +56,14 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertIn("license: Apache-2.0", text)
         self.assertTrue((SKILL / "agents" / "openai.yaml").is_file())
         self.assertTrue((SKILL / "assets" / "review-preferences-template.md").is_file())
+        self.assertTrue((SKILL / "assets" / "review-completion-gate-template.json").is_file())
         self.assertTrue((SCRIPTS / "review_checkpoint.py").is_file())
+        self.assertTrue((SCRIPTS / "validate_review_completion.py").is_file())
+        self.assertTrue((SCRIPTS / "validate_skill_frontmatter.py").is_file())
         self.assertTrue((SCRIPTS / "ocr_pdf.py").is_file())
+        self.assertTrue((ROOT / "requirements-ci.txt").is_file())
+        self.assertTrue((ROOT / "requirements-optional.txt").is_file())
+        self.assertTrue((ROOT / ".github" / "workflows" / "quality-gates.yml").is_file())
         self.assertIn(
             "用户实际看到的白话提示",
             (SKILL / "references" / "faq-and-troubleshooting.md").read_text(encoding="utf-8"),
@@ -65,6 +77,21 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertIn("Gardner's Vault", (ROOT / "NOTICE").read_text(encoding="utf-8"))
         self.assertIn("Jiang Tao", (ROOT / "NOTICE").read_text(encoding="utf-8"))
         self.assertIn("Gardner's Vault", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+
+    def test_platform_packages_keep_metadata_separate(self):
+        manifest = json.loads((ROOT / "release-manifest.json").read_text(encoding="utf-8"))
+        by_platform = {item["platform"]: ROOT / item["path"] for item in manifest["packages"]}
+        with zipfile.ZipFile(by_platform["codex"]) as archive:
+            text = archive.read(f"pe-vc-transaction-docs-review/SKILL.md").decode("utf-8")
+            frontmatter = text.split("\n---\n", 1)[0]
+            self.assertNotIn("\nslug:", frontmatter)
+            self.assertIn('  slug: "pe-vc-transaction-docs-review"', frontmatter)
+        with zipfile.ZipFile(by_platform["skillhub-workbuddy"]) as archive:
+            text = archive.read(f"pe-vc-transaction-docs-review/SKILL.md").decode("utf-8")
+            frontmatter = text.split("\n---\n", 1)[0]
+            self.assertIn("\nslug: pe-vc-transaction-docs-review", frontmatter)
+            self.assertIn("\nversion:", frontmatter)
+            self.assertIn("\ndisplayName:", frontmatter)
 
     def test_outward_documentation_copy(self):
         forbidden = [
