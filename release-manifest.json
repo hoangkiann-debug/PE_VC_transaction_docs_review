@@ -416,8 +416,8 @@
     },
     {
       "path": "tests/test_public_release.py",
-      "bytes": 14954,
-      "sha256": "3a75c13ed0a90631bc40bd03893a127ec8a03936fef1849ac6c708ddc62ab06e"
+      "bytes": 15212,
+      "sha256": "7bdf05e174aa0c58ec80cb0069191d04af1537e115ecc25cf1b0f6a21e2c7662"
     }
   ]
 }

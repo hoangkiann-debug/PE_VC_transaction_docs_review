@@ -82,6 +82,9 @@ class PublicReleaseTests(unittest.TestCase):
     def test_platform_packages_keep_metadata_separate(self):
         manifest = json.loads((ROOT / "release-manifest.json").read_text(encoding="utf-8"))
         by_platform = {item["platform"]: ROOT / item["path"] for item in manifest["packages"]}
+        self.assertEqual(set(by_platform), {"codex", "skillhub-workbuddy"})
+        if not all(path.is_file() for path in by_platform.values()):
+            self.skipTest("release ZIP assets are attached to GitHub Releases, not committed to the repository")
         with zipfile.ZipFile(by_platform["codex"]) as archive:
             text = archive.read(f"pe-vc-transaction-docs-review/SKILL.md").decode("utf-8")
             frontmatter = text.split("\n---\n", 1)[0]
