@@ -81,8 +81,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5837,
-      "sha256": "1709b24379e1e4e5a16984838c376971f5095320485c0637772c190b697557d8"
+      "bytes": 5855,
+      "sha256": "3ccc9505d7a0db9f90596419b25407e99dccc3dda08e3ea174359a5f1472437a"
     },
     {
       "path": "SECURITY.md",
@@ -416,8 +416,8 @@
     },
     {
       "path": "tests/test_public_release.py",
-      "bytes": 14846,
-      "sha256": "f2486aaadac573627860952678e3d1151106840e4f1e0e63e89a58cba785b2d8"
+      "bytes": 14954,
+      "sha256": "3a75c13ed0a90631bc40bd03893a127ec8a03936fef1849ac6c708ddc62ab06e"
     }
   ]
 }

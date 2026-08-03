@@ -77,6 +77,7 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertIn("Gardner's Vault", (ROOT / "NOTICE").read_text(encoding="utf-8"))
         self.assertIn("Jiang Tao", (ROOT / "NOTICE").read_text(encoding="utf-8"))
         self.assertIn("Gardner's Vault", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertTrue((ROOT / "README.md").read_text(encoding="utf-8").startswith("# [Gardner's Vault]"))
 
     def test_platform_packages_keep_metadata_separate(self):
         manifest = json.loads((ROOT / "release-manifest.json").read_text(encoding="utf-8"))
