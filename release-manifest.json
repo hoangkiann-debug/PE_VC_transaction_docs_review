@@ -2,7 +2,7 @@
   "repository": "PE_VC_transaction_docs_review",
   "display_name": "[Gardner's Vault] PE/VC私募交易文件审阅",
   "skill_id": "pe-vc-transaction-docs-review",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "release_date": "2026-08-04",
   "official_publisher": "Gardner's Vault",
   "copyright_holder": "Jiang Tao",
@@ -13,13 +13,13 @@
   "packages": [
     {
       "platform": "codex",
-      "path": "dist/PE_VC_transaction_docs_review-0.1.14-codex.zip",
-      "sha256": "7756ff7611e3ae547aae8d10b8445e5b0d5e14d85ebdf466611f2b65c9fce6ec"
+      "path": "dist/PE_VC_transaction_docs_review-0.1.15-codex.zip",
+      "sha256": "dd25c5075a70e74c73891d1e862ccca8932c8176431762d2912c32b5d134c206"
     },
     {
       "platform": "skillhub-workbuddy",
-      "path": "dist/PE_VC_transaction_docs_review-0.1.14-workbuddy.zip",
-      "sha256": "4a43ec92b99e030c9c0ee9af1f9cbea04d583418dec39bb51dcc54f6e4905c71"
+      "path": "dist/PE_VC_transaction_docs_review-0.1.15-workbuddy.zip",
+      "sha256": "30d1c58a4a9150609ad5961afc643520649d882aaa9cc6d0e463f133e079b8de"
     }
   ],
   "file_count": 79,
@@ -41,13 +41,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 827,
-      "sha256": "f3d2999aafdba9037d264572db6b163f8b43945bd2826ce5431ae402f65f03ec"
+      "bytes": 889,
+      "sha256": "4088e921532976ca88d8e3fe66ab859fee4c7ab73bb3c97a10c2cf8ee127647e"
     },
     {
       "path": "CITATION.cff",
       "bytes": 562,
-      "sha256": "2f06be5fa25a1c96a096d1bfac4bb7445ee526753696be4a4716477508578f69"
+      "sha256": "90046dacf57904bed6a3458b8132e203108474f2d794bc7bfbd69058222f6261"
     },
     {
       "path": "DISCLAIMER.md",
@@ -92,7 +92,7 @@
     {
       "path": "dist/SHA256SUMS.txt",
       "bytes": 230,
-      "sha256": "585e2b3dc189facb47c98c444caf72530886d3c951b32a893134445ea7c4c93a"
+      "sha256": "f1eeec8f1745b86c1a54d597a1329789b96b7c3fe0afc00da94046b23969c78e"
     },
     {
       "path": "requirements-ci.txt",
@@ -107,7 +107,7 @@
     {
       "path": "skill/pe-vc-transaction-docs-review/SKILL.md",
       "bytes": 28197,
-      "sha256": "38b7417958e3b88d845ff097d47b10f75111838349cd0db3e846664630f9031c"
+      "sha256": "b668ec915e35f7b607cdf71857d0ed2877aca607c363900a3f83eff08fed51f3"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/agents/openai.yaml",
@@ -176,8 +176,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/clause-review-checklists.md",
-      "bytes": 15060,
-      "sha256": "3ccf4c1fdabf5ee56d5285376fbe111abc3bbf9e556bb96da0d0e29a0e951334"
+      "bytes": 18245,
+      "sha256": "80259ccacacc9ed226fad545b8535696bd80d91aa75d2899ce78e4a054af6446"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/comment-only-review-mode.md",
@@ -216,8 +216,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/legal-authorities.json",
-      "bytes": 39642,
-      "sha256": "fb98baf16b71a072a702effb3537a38b711c8ed613ffb571aff34ed5d04efe91"
+      "bytes": 41949,
+      "sha256": "803bae6f4867ba429d55ce9f174f3863daf0670c36bddc10bff43e27a49508fc"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/legal-authority-protocol.md",
@@ -261,13 +261,13 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/prc-law-risk-notes.md",
-      "bytes": 8131,
-      "sha256": "cedb7b274e67c135528668c548d471e91f304c0d1e4f07b74c1933225ec5a00b"
+      "bytes": 10735,
+      "sha256": "f2f889250168b8e6e7012f1f37ccadba62edbbdccea42f4f5958ba53e38244fe"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/recent-practice-stress-tests-2024-2026.md",
-      "bytes": 9838,
-      "sha256": "4f10f3d28ed5b27f1210b0c9b17793484cf07e26a861bccf5f3e4690c3a04079"
+      "bytes": 13583,
+      "sha256": "cc5c0b8eeebb1190e678fdaaeb70e999475d16c742c1472188a1db31abd74953"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/review-quality-gates.md",
@@ -276,8 +276,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/rmb-structure-playbook.md",
-      "bytes": 7727,
-      "sha256": "892408d52cf36f7da7ed0b913ffdcc16990953e45b8786f93152599ab249cc32"
+      "bytes": 9280,
+      "sha256": "429aca34bb29c00e8e0d7a7a9a34c8bb9725b0f4fadd1d3ae8ab14232d847947"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/scripts/apply_comment_plan.py",

@@ -48,6 +48,51 @@ Additional stress tests:
   some investors conflicts with amendment thresholds, equal treatment, MFN,
   document priority, corporate authority or other investors' rights.
 
+## Multi-Round Priority and Soft Exit Duties
+
+- Do not treat “senior redemption right” as self-executing. Separate trigger and
+  exercise conditions, contractual payment priority, claim maturity, preservation,
+  execution distribution and insolvency ranking. A priority between investors may
+  not by itself control a court or arbitral enforcement process.
+- Define same-rank pro rata sharing, later-round priority, partial exercise,
+  shortfall, secondary distribution or clawback, notice and coordination. Check
+  later agreements, side letters, accession documents and waivers for a clear
+  supersession rule.
+- Where an investor accepts a “qualified buyer/investor introduction” or similar
+  soft exit in exchange for suspending or waiving redemption, state whether the
+  duty is reasonable efforts or a result obligation. Define buyer qualification,
+  minimum price, evidence, deadline, transfer-against-payment and the consequence
+  of failure; avoid turning moral language into an undefined damages claim.
+- For distressed restructurings, test standstill, conditional waiver, milestones,
+  governance reset, security, information rights, revival events and treatment of
+  non-participating investors. Do not present one restructuring pattern as a market default.
+
+## Founder Control and Performance Obligations
+
+- A founder's loss of control, removal or resignation does not automatically end a
+  personal redemption or performance obligation. Require express release terms and
+  assess the founder's post-change ability to perform.
+- If performance compensation assumes independent operation, map board, budget,
+  hiring, customer, financing and reserved-matter control during the measurement
+  period. Define investor-interference exceptions, notice/evidence, causation,
+  accounting consistency and proportionate responsibility adjustment.
+
+## Information and Distribution Rights
+
+- For a PRC LLC, separate the statutory information-right floor from negotiated
+  expansion. Test books and vouchers, copying, purpose, competing business,
+  subsidiary look-through, professional advisers, response process, confidentiality,
+  personal data, trade secrets and remedy for refusal.
+- A limited partner of a fund shareholder may raise a derivative or look-through
+  request, but standing and scope are fact-sensitive. Preserve GP/registered-holder
+  routing, purpose records and controlled disclosure instead of promising direct access.
+- For dividends or preferred returns, test distributable profits and reserves,
+  approval, payment timing, class/priority rights, unlawful distributions, transfer
+  of accrued rights and overlap with liquidation preference or redemption.
+- For non-public preferred or class equity, make the articles, corporate approvals
+  and payment mechanics match the contractual economics; a label alone does not
+  create a lawful fixed-return or redemption path.
+
 ## Multi-Document Dispute Resolution
 
 - Compare governing law, institution, seat/place, scope, language, arbitrator
@@ -149,12 +194,25 @@ Signing-to-closing period:
 - AI and robotics: verify IP and model ownership, employee/contractor assignments,
   training-data rights, open-source use, licenses/filings, algorithm/model or
   product compliance, hardware/supply-chain rights, safety and cybersecurity.
+- University/research-team technology: verify outside-work approval, service-
+  invention and collaboration IP, prior-employer restrictions, government funding,
+  publication obligations, open-source, data provenance, foreign-investment,
+  export-control, sanctions and security-review conditions.
 - Data-heavy targets: classify personal/sensitive personal information and
   important data, scope data-room access, overseas adviser/investor access,
   privacy audit status, incidents, processor agreements and remediation.
 - Regulated assets or sectors: convert title, license, subsidy, permit, change-of-
   control and renewal risks into specific warranties, conditions, covenants,
   indemnities and objective exit triggers rather than a generic compliance clause.
+
+## 2026 Private-Fund Policy Monitoring Boundary
+
+- The State Council General Office's June 2026 guidance states that detailed
+  arrangements regulating private-fund valuation-adjustment agreements are to be
+  issued. This is a monitoring trigger, not the detailed operative rule itself.
+- Do not infer that an existing VAM clause is invalid, mandatory or compliant from
+  that policy agenda. Re-check official CSRC and other competent-authority sources
+  before each high-stakes conclusion and update drafting only after operative rules issue.
 
 ## Scope Boundary
 

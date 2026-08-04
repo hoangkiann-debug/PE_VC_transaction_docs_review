@@ -25,6 +25,21 @@ Articles vs shareholders agreement:
 - Contractual rights may bind parties but not always work as corporate governance mechanics unless mirrored in articles/resolutions.
 - Reserved matters, transfer restrictions, information rights, board rights, and liquidation mechanics should be checked against articles.
 
+Information and distribution rights:
+
+- Company Law Article 57 supplies a statutory information-right baseline for LLC
+  shareholders, including specified corporate records, financial reports and, on
+  stated purpose, accounting books and vouchers. Contractual rights may expand the
+  process or scope but should not obscure the statutory route, refusal grounds,
+  adviser assistance, subsidiary look-through, confidentiality or data safeguards.
+- If the registered shareholder is a fund, do not assume its limited partners have
+  a direct statutory right against the portfolio company. Check standing, GP or
+  registered-holder inaction, purpose, contractual access and controlled disclosure.
+- Dividend or preferred-return clauses must be checked against distributable-profit
+  and reserve rules, corporate approval, payment timing, class rights and unlawful-
+  distribution consequences. A contractual priority does not itself create funds
+  legally available for distribution.
+
 Contribution defects:
 
 - Review founder and predecessor shareholder contribution obligations, acceleration, unpaid contribution transfer liability, and director/officer responsibility where relevant.
@@ -69,6 +84,17 @@ Review:
   security and continuing-liability language.
 - Whether a side agreement with only some investors conflicts with corporate
   authority, amendment/waiver thresholds, MFN, equal treatment or other investors' rights.
+- For multiple rounds, distinguish exercise conditions, contractual payment order,
+  claim maturity, enforcement and insolvency ranking. A private priority agreement
+  may not control preservation, execution distribution or a fragmented litigation/
+  arbitration process; draft pro rata sharing, shortfall, turnover/clawback, notice
+  and inter-investor coordination expressly.
+- For a soft exit or “qualified buyer/investor” undertaking, identify whether the
+  obligation is reasonable efforts or a promised result, the qualification and
+  minimum-price tests, evidence and deadline, transfer-against-payment and damages.
+- If founder control, management position or operational authority changes, test
+  express release, causation, actual ability to perform, investor interference and
+  allocation of performance risk. Do not infer release from departure alone.
 
 ## Founder Personal Liability
 
@@ -120,6 +146,18 @@ Insurance capital:
   directly or on a look-through/aggregated basis. If the 2025 major-equity rule
   applies, check regulatory approval, own-funds and industry requirements,
   lending/guarantee and cross-holding prohibitions, control layers and anti-avoidance.
+- If the investment uses non-public preferred or class equity, separately verify
+  articles and corporate-law implementation of distribution priority, class vote,
+  conversion, cumulative/non-cumulative returns and redemption/payment mechanics.
+
+Private-fund VAM policy monitoring:
+
+- The June 2026 State Council General Office guidance is effective policy guidance
+  and identifies future detailed arrangements for private-fund VAM agreements. It
+  is not itself the detailed operative validity or drafting rule.
+- Before stating that a VAM term is prohibited, required or enforceable under that
+  policy direction, verify whether the CSRC or another competent authority has
+  issued effective implementing rules after the registry's verification date.
 
 Outbound investment and foreign exchange:
 

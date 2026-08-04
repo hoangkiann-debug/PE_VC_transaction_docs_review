@@ -20,6 +20,7 @@
     "company law and registered capital",
     "contract validity and interpretation",
     "valuation adjustment and redemption",
+    "private fund VAM policy monitoring",
     "arbitration",
     "foreign investment access and security review",
     "round-trip investment and foreign exchange registration",
@@ -46,6 +47,9 @@
       "prc-company-law-2023",
       "ninth-minutes-2019",
       "spc-fada-redemption-exercise-period-2024"
+    ],
+    "private fund VAM policy monitoring": [
+      "private-fund-high-quality-guidance-2026"
     ],
     "arbitration": [
       "prc-arbitration-law-2025"
@@ -93,21 +97,23 @@
       "status": "effective",
       "promulgated_date": "2023-12-29",
       "effective_date": "2024-07-01",
-      "official_url": "https://cicc.court.gov.cn/html/1/218/62/83/12910.html",
-      "aliases": ["公司法", "新公司法", "Company Law", "出资", "失权", "减资", "优先认购", "优先购买"],
-      "topics": ["registered capital", "capital contribution", "shareholder forfeiture", "equity transfer", "capital reduction", "preemptive right"],
+      "official_url": "https://www.npc.gov.cn/npc/c2/c30834/202312/t20231229_433999.html",
+      "aliases": ["公司法", "新公司法", "Company Law", "出资", "失权", "减资", "优先认购", "优先购买", "知情权", "会计账簿", "会计凭证", "利润分配"],
+      "topics": ["registered capital", "capital contribution", "shareholder forfeiture", "equity transfer", "capital reduction", "preemptive right", "information rights", "profit distribution"],
       "provisions": [
         {"article": "47", "proposition": "有限责任公司股东原则上应按章程自公司成立之日起五年内缴足认缴出资。"},
         {"article": "51", "proposition": "董事会应核查出资情况；发现逾期出资时，公司应发出书面催缴书。"},
         {"article": "52", "proposition": "催缴宽限期不得少于六十日；届满仍不出资时，经董事会决议可发出书面失权通知，并应处理失权股权。"},
         {"article": "54", "proposition": "公司不能清偿到期债务时，公司或到期债权人可要求未届期股东提前缴纳出资。"},
+        {"article": "57", "proposition": "有限责任公司股东可查阅、复制法定公司文件和财务会计报告，并可书面说明目的后要求查阅会计账簿、会计凭证；可委托会计师事务所、律师事务所等中介机构进行，但须遵守国家秘密、商业秘密、个人隐私和个人信息保护要求。"},
         {"article": "84", "proposition": "有限责任公司对外转股应书面通知其他股东交易条件，其他股东在同等条件下享有法定优先购买权，章程另有规定的从其规定。"},
         {"article": "88", "proposition": "未届期股权转让与逾期/瑕疵出资股权转让适用不同的受让人、转让人责任规则。"},
+        {"article": "210-212", "proposition": "公司须先弥补亏损、提取公积金后依法分配利润；违法分配可能触发返还和赔偿责任；股东会作出利润分配决议后，董事会应在六个月内完成分配。"},
         {"article": "224", "proposition": "公司减资需编制资产负债表及财产清单，并履行股东会决议、债权人通知和公告程序；非同比减资需满足法定或约定例外。"},
         {"article": "226", "proposition": "违法减资可能触发返还资金、恢复出资及相关责任人员赔偿责任。"},
         {"article": "227", "proposition": "有限责任公司增资时，股东原则上按实缴出资比例享有优先认缴权，全体股东另有约定的除外。"}
       ],
-      "review_use": "用于境内人民币项目的出资期限、催缴失权、未缴出资股权转让、增资优先权、公司回购/定向减资实施路径和章程一致性审查。",
+      "review_use": "用于境内人民币项目的出资期限、催缴失权、未缴出资股权转让、增资优先权、公司回购/定向减资实施路径、股东知情权、利润分配和章程一致性审查。",
       "caveat": "具体适用仍需结合公司设立时间、事实发生时间、公司类型、章程和配套规定。"
     },
     {
@@ -216,18 +222,36 @@
       "caveat": "官方页面明确答疑意见仅供学习、研究和参考使用，不是法律或司法解释；具体案件仍取决于合同文本、事实和裁判。"
     },
     {
+      "id": "private-fund-high-quality-guidance-2026",
+      "title": "国务院办公厅关于加强监管防范风险促进私募投资基金高质量发展的指导意见",
+      "authority_level": "State Council General Office normative policy document",
+      "status": "effective guidance",
+      "promulgated_date": "2026-06-03",
+      "effective_date": "2026-06-03",
+      "last_verified": "2026-08-04",
+      "official_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=106174",
+      "aliases": ["国办函2026 54号", "私募基金高质量发展", "私募基金对赌协议", "对赌协议制度安排"],
+      "topics": ["private fund regulation", "valuation adjustment policy", "future implementing rules", "horizon monitoring"],
+      "provisions": [
+        {"article": "第三条第（四）项", "proposition": "指导意见提出出台规范私募基金“对赌协议”的制度安排，属于后续规则建设任务。"}
+      ],
+      "review_use": "用于提示对私募基金对赌安排持续监测后续正式规则；在新规出台前，不据此改变既有条款效力、履行或市场惯例结论。",
+      "caveat": "这是方向性、基础性政策文件，不是私募基金对赌协议的详细操作规则；不得从后续立规任务推导出当前条款当然无效、当然有效或必须采用某种写法。"
+    },
+    {
       "id": "company-law-interpretation-draft-2025",
       "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的解释（征求意见稿）",
       "authority_level": "draft judicial interpretation",
       "status": "draft - nonbinding",
       "promulgated_date": "2025-09-30",
       "effective_date": null,
+      "last_verified": "2026-08-04",
       "official_url": "https://www.court.gov.cn/zixun/xiangqing/477881.html",
       "aliases": ["公司法司法解释征求意见稿", "公司法解释草案", "对赌条款征求意见稿"],
       "topics": ["company law interpretation", "valuation adjustment", "corporate disputes"],
       "provisions": [],
       "review_use": "仅可作为可能裁判方向和谈判风险背景，不可作为现行有效规则输出。",
-      "caveat": "截至2026-07-13，官方公开页面仍标示为征求意见稿；使用前必须再次核验是否已正式发布。"
+      "caveat": "截至2026-08-04，官方公开页面仍标示为征求意见稿；使用前必须再次核验是否已正式发布。"
     },
     {
       "id": "prc-civil-code-2020",

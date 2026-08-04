@@ -4,7 +4,7 @@ description: "面向未上市公司股权融资的专业交易文件审阅能力
 license: Apache-2.0
 metadata:
   slug: "pe-vc-transaction-docs-review"
-  version: "0.1.14"
+  version: "0.1.15"
   display-name: "[Gardner's Vault] PE/VC私募交易文件审阅"
   summary: "面向未上市公司股权融资，覆盖初稿、红线稿、跨文件冲突、市场惯例与重大问题清单。"
   tags: "法律, PE/VC, 股权融资, 交易文件审阅"

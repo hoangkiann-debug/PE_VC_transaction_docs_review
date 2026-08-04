@@ -31,6 +31,10 @@ was reviewed.
   foreign-exchange registration, use-of-proceeds restrictions, failed-funding
   allocation and whether closing steps reflect current rather than superseded procedures.
 - Investor profile: state-owned/government-backed investor, listed-company investor, strategic investor, financial investor, or competitor-sensitive investor. Check internal approval, signing authority, investment restrictions, information firewall, and cooperation agreement linkage where relevant.
+- Dividend and distribution rights: distributable-profit and reserve prerequisites,
+  approval body, payment deadline, cumulative/non-cumulative treatment, class or
+  priority rights, transfer with equity, unlawful-distribution recovery and the
+  relationship with liquidation preference, redemption and investor consent.
 
 ## 2. Representations, Warranties, Disclosure, Indemnity
 
@@ -74,11 +78,24 @@ was reviewed.
   interest/liquidated damages, payment allocation, set-off, currency and double-recovery risk.
 - Performance: payment schedule, capital reduction/share transfer mechanics,
   partial redemption, approvals, creditor process, registration and alternative path.
+- Multi-round priority: separate the condition for exercising a redemption right
+  from the order in which redemption amounts are paid or collected. Check same-rank
+  pro rata sharing, later-round priority, superseding agreements, waiver, partial
+  exercise, recovery shortfall, secondary distribution or clawback, and notice,
+  joinder and coordination among investors.
+- Soft exit undertakings: distinguish reasonable-efforts obligations from result
+  obligations. Define the qualified buyer/investor, minimum price, time period,
+  evidence of efforts, substitute performance or damages, transfer-against-payment,
+  and interaction with any waiver or suspension of redemption rights.
 - Caps and founder liability limits.
 - Transfer/release: assumption, obligee consent, novation, continuing liability,
   founder departure, spouse/guarantee scope and security realization.
 - Insolvency and enforcement: acceleration, claim filing, preservation, asset
   location, service and cross-border recognition where relevant.
+- Control and role changes: do not assume that a founder's resignation, removal or
+  loss of control releases a redemption or performance obligation. Check express
+  release language, causation, investor interference, post-control-loss allocation
+  and whether the founder still has a realistic ability to perform.
 - Current market context: 2025 adoption declined, especially offshore; do not assume redemption is near-universal. If present, focus on collectability, company-only risk, and founder liability boundaries.
 
 ## 6. Anti-Dilution
@@ -142,6 +159,17 @@ was reviewed.
 
 - Monthly/quarterly/annual financials, budget, audit, KPI reporting.
 - Inspection scope, notice, frequency, confidentiality, non-disruption.
+- For a PRC LLC, separate the statutory floor from contractual expansion: articles,
+  shareholder register and resolutions; financial reports; accounting books and
+  vouchers; copies versus inspection; purpose, competing-business objections,
+  refusal process and litigation route.
+- Decide whether rights look through to wholly owned or material subsidiaries,
+  whether external lawyers/accountants may assist, and whether fund investors or
+  limited partners may receive or inspect information. Do not assume an LP has a
+  direct company-law right merely because the registered shareholder is a fund.
+- Define request form, purpose statement, response deadline, place/method, adviser
+  undertakings, copying and supervision costs, evidence trail, personal-data and
+  trade-secret safeguards, and remedies for an improper refusal.
 - Threshold for major investors.
 - Strategic investor information firewall.
 - For listed-company, strategic, or competitor-sensitive investors, check whether information rights trigger disclosure, MNPI, antitrust, trade secret, or business-separation concerns.
@@ -163,6 +191,11 @@ was reviewed.
 
 - Performance target, compensation trigger, obligor, compensation method.
 - Relationship with redemption.
+- Operational-control allocation: identify who controls budget, personnel,
+  customers, financing and reserved matters during the performance period; define
+  permitted investor intervention and consequences where investor conduct affects
+  the target. Link causation, evidence, accounting consistency, exclusions and
+  responsibility adjustment to the compensation formula.
 - Enforceability, capital reduction, tax, accounting, and dispute risk.
 
 ## 15. Governing Law and Dispute Resolution
@@ -204,6 +237,14 @@ was reviewed.
   recipients and the applicable security-assessment, standard-contract,
   certification or exemption route under the current rules.
 - Sector licenses, IP ownership, open-source/AI training-data exposure, key-person employment, and change-of-control consent requirements.
+- For technology-transfer or university/research-team targets, verify outside-work
+  permissions, service-invention ownership, prior-employer restrictions, university
+  or institute approvals, collaboration IP, publication rights, government funding,
+  open-source obligations, data provenance and export-control/sanctions exposure.
+- For non-public preferred or class equity, check whether the company type and
+  articles can implement dividend priority, liquidation/distribution order, class
+  voting, conversion, cumulative/non-cumulative rights and any redemption path;
+  distinguish contractual return language from a lawful corporate payment route.
 - For AI/robotics targets, also test model and training-data rights, employee and
   contractor IP chain, algorithms/filings, product and safety exposure, hardware
   and supply-chain rights, source-code access and cybersecurity.

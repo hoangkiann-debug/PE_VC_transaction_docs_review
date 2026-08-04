@@ -42,6 +42,12 @@ Company redemption and capital reduction:
 - For selective capital reduction, identify statutory approval and creditor
   steps, contractual consent, equality issues and the payment path; do not infer
   a universal voting threshold from isolated case commentary.
+- For multiple financing rounds, distinguish redemption exercise conditions from
+  contractual payment order and actual enforcement ranking. Draft same-rank pro
+  rata allocation, priority, shortfall, turnover/clawback, notice and coordination.
+- For soft exit duties, state whether introducing a qualified buyer/investor is a
+  reasonable-efforts or result obligation and define qualification, minimum price,
+  deadline, evidence, transfer-against-payment and the effect on redemption rights.
 
 Registered capital and contribution:
 
@@ -77,6 +83,20 @@ Governance:
   approval, own-funds/industry restrictions, prohibited financing support,
   control layers and look-through aggregation.
 
+Information and distribution rights:
+
+- Separate the Company Law statutory information-right floor from negotiated
+  expansion. Address accounting books and vouchers, copies, purpose, refusal,
+  professional advisers, material-subsidiary look-through, response deadlines,
+  trade secrets, personal data and costs.
+- Where the shareholder is a fund, define whether and how the GP, manager, LPs or
+  beneficial investors may access information; do not assume a direct statutory
+  LP right against the company.
+- For dividends, preferred returns or non-public preferred/class equity, verify
+  distributable profits, reserves, approval, payment timing, class priority,
+  cumulative treatment, articles implementation, unlawful-distribution remedies
+  and interaction with liquidation preference and redemption.
+
 Anti-dilution:
 
 - RMB deals cannot rely on preferred-share conversion mechanics in the same way as Cayman deals.
@@ -87,6 +107,9 @@ Founder restrictions:
 
 - Review non-compete/non-solicit period, scope, statutory employment limits, and reasonableness.
 - For restricted equity, define good leaver/bad leaver, vested/unvested equity, price, buyer, and registration path.
+- A founder's resignation, removal or loss of control does not by itself release a
+  redemption or performance obligation. Define express release, causation, actual
+  ability to perform, investor interference and responsibility after control changes.
 
 Dispute resolution:
 
