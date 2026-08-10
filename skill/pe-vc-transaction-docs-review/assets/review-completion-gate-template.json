@@ -9,7 +9,8 @@
   "requirements": {
     "major_issue_list": true,
     "package_matrix": true,
-    "native_comments": false
+    "native_comments": false,
+    "native_comment_author": null
   },
   "artifacts": {
     "issue_log": "output/issue-log.csv",

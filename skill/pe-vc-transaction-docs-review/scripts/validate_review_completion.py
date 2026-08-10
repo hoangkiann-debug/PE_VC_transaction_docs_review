@@ -196,7 +196,18 @@ def validate_artifacts(
             checks.append(machine_check("package_matrix", False, f"invalid package matrix: {exc}", str(matrix_path)))
 
     comment_required = bool(requirements.get("native_comments", False))
+    expected_comment_author = str(requirements.get("native_comment_author", "")).strip()
     comment_value = artifacts.get("comment_apply_report")
+    if comment_required or comment_value:
+        checks.append(
+            machine_check(
+                "native_comment_author_selection",
+                bool(expected_comment_author),
+                f"Word comment display name confirmed as {expected_comment_author!r}"
+                if expected_comment_author
+                else "requirements.native_comment_author is required; do not default to Codex, AI, Agent, or Reviewer",
+            )
+        )
     if comment_required and not comment_value:
         checks.append(machine_check("native_comments", False, "comment apply report is required"))
     elif comment_value:
@@ -205,6 +216,29 @@ def validate_artifacts(
             report = load_json(report_path)
             if not isinstance(report, dict):
                 raise ValueError("comment apply report must be a JSON object")
+            structural = report.get("structural_verification")
+            structural = structural if isinstance(structural, dict) else {}
+            actual_comment_author = str(report.get("comment_author", "")).strip()
+            actual_comment_initials = str(report.get("comment_initials", "")).strip()
+            identity_ok = bool(
+                expected_comment_author
+                and actual_comment_author == expected_comment_author
+                and actual_comment_initials
+                and structural.get("comment_identity_ok") is True
+            )
+            checks.append(
+                machine_check(
+                    "native_comment_identity",
+                    identity_ok,
+                    f"Word comments use confirmed display name {actual_comment_author!r}"
+                    if identity_ok
+                    else (
+                        "Word comment identity does not match the confirmed display name: "
+                        f"expected={expected_comment_author!r}, actual={actual_comment_author!r}"
+                    ),
+                    str(report_path),
+                )
+            )
             ok = all(
                 (
                     report.get("ok") is True,
@@ -212,6 +246,7 @@ def validate_artifacts(
                     report.get("source_file_unchanged") is True,
                     int(report.get("added_comment_count", 0)) > 0,
                     int(report.get("failed_rows", 0)) == 0,
+                    identity_ok,
                 )
             )
             checks.append(

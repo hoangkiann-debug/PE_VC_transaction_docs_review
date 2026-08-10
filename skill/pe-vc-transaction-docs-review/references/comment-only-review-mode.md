@@ -10,6 +10,7 @@ Use for first-pass review unless the user expressly asks for redline.
   a valid native-comment anchor.
 - Keep comments lawyer-ready: concise issue, risk, proposed wording, fallback.
 - Write every comment in the primary transaction-document language: Chinese for Chinese agreements, English for English agreements by default.
+- Before creating native comments, obtain the author display name from the user's current instruction or an authorized preference profile. If it is absent, ask the user; never default to `Codex`, `AI`, `Agent`, or `Reviewer`.
 - Insert native Word comments only into a separate output file with
   `scripts/apply_comment_plan.py apply`; never modify the source in place.
 - If native comments cannot be inserted during the current run, produce a
@@ -51,20 +52,22 @@ fails atomically on a missing or ambiguous anchor by default.
 
 ## Native Word Comment Workflow
 
-1. Generate and validate the comment-plan CSV.
-2. Apply comments to a new file and save the JSON apply report:
+1. Confirm the exact Word comment display name. Initials may be supplied by the user or derived from that name.
+2. Generate and validate the comment-plan CSV.
+3. Apply comments to a new file and save the JSON apply report:
 
    ```bash
    python3 scripts/apply_comment_plan.py apply source.docx comments.csv \
-     --output reviewed-comments.docx --report reviewed-comments.apply.json
+     --output reviewed-comments.docx --report reviewed-comments.apply.json \
+     --author "用户确认的显示名称"
    ```
 
-3. Require the report to show an unchanged visible-text hash, all requested
-   comments inserted, valid comment relationships/content types, and no missing
-   or ambiguous anchors.
-4. Render both source and reviewed files and inspect every page. A native comment
+4. Require the report to show the confirmed author and initials, an unchanged
+   visible-text hash, all requested comments inserted, valid comment
+   relationships/content types, and no missing or ambiguous anchors.
+5. Render both source and reviewed files and inspect every page. A native comment
    must not alter visible agreement text or page layout.
-5. Keep the source and apply report. To reverse the operation, run the `rollback`
+6. Keep the source and apply report. To reverse the operation, run the `rollback`
    subcommand with that report; rollback removes only the inserted comment IDs.
 
 Current insertion scope is the main document story and the anchor is the whole
@@ -75,6 +78,7 @@ substring-range comments require manual Word tooling or a future extension.
 
 Only after user approval:
 
+- Confirm the display name for the tracked revisions if it is not already explicit; do not inherit a tool or model name.
 - Convert accepted proposed wording into tracked changes or direct redline.
 - Preserve the issue log for negotiation context.
 - For multi-option wording, ask the user which version to use or choose the balanced version and explain.

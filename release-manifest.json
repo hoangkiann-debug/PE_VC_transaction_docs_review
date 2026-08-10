@@ -2,8 +2,8 @@
   "repository": "PE_VC_transaction_docs_review",
   "display_name": "[Gardner's Vault] PE/VC私募交易文件审阅",
   "skill_id": "pe-vc-transaction-docs-review",
-  "version": "0.1.15",
-  "release_date": "2026-08-04",
+  "version": "0.1.16",
+  "release_date": "2026-08-11",
   "official_publisher": "Gardner's Vault",
   "copyright_holder": "Jiang Tao",
   "official_repository": "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review",
@@ -13,13 +13,13 @@
   "packages": [
     {
       "platform": "codex",
-      "path": "dist/PE_VC_transaction_docs_review-0.1.15-codex.zip",
-      "sha256": "dd25c5075a70e74c73891d1e862ccca8932c8176431762d2912c32b5d134c206"
+      "path": "dist/PE_VC_transaction_docs_review-0.1.16-codex.zip",
+      "sha256": "174a8e13c5b062cb8e8eb6de585c084a27ef839107e97f68ddbb69b64af2b91a"
     },
     {
       "platform": "skillhub-workbuddy",
-      "path": "dist/PE_VC_transaction_docs_review-0.1.15-workbuddy.zip",
-      "sha256": "30d1c58a4a9150609ad5961afc643520649d882aaa9cc6d0e463f133e079b8de"
+      "path": "dist/PE_VC_transaction_docs_review-0.1.16-workbuddy.zip",
+      "sha256": "fad91edff21aae75a58e52decdfff76b603b089eb246c014089d9aec8f8a962e"
     }
   ],
   "file_count": 79,
@@ -41,13 +41,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 889,
-      "sha256": "4088e921532976ca88d8e3fe66ab859fee4c7ab73bb3c97a10c2cf8ee127647e"
+      "bytes": 1393,
+      "sha256": "4e8b05316252e0182b41a338ec1018eeb9a93d5eb2c617b14d951500582cafcd"
     },
     {
       "path": "CITATION.cff",
       "bytes": 562,
-      "sha256": "90046dacf57904bed6a3458b8132e203108474f2d794bc7bfbd69058222f6261"
+      "sha256": "f0e47235ae6dd8f6d46a38ed265422702f6d6aee8d4d8a87f8caaa51209b446a"
     },
     {
       "path": "DISCLAIMER.md",
@@ -81,8 +81,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5855,
-      "sha256": "3ccc9505d7a0db9f90596419b25407e99dccc3dda08e3ea174359a5f1472437a"
+      "bytes": 12567,
+      "sha256": "bf701c0c216cfaf4c46662733549ba3a7be84ac5372a702675c5bb0a431c5542"
     },
     {
       "path": "SECURITY.md",
@@ -92,7 +92,7 @@
     {
       "path": "dist/SHA256SUMS.txt",
       "bytes": 230,
-      "sha256": "f1eeec8f1745b86c1a54d597a1329789b96b7c3fe0afc00da94046b23969c78e"
+      "sha256": "98566cdddbe41eb1b6073af491d0631be9fc0ca905e1b592c793bd8d0863f1bc"
     },
     {
       "path": "requirements-ci.txt",
@@ -106,8 +106,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/SKILL.md",
-      "bytes": 28197,
-      "sha256": "b668ec915e35f7b607cdf71857d0ed2877aca607c363900a3f83eff08fed51f3"
+      "bytes": 29469,
+      "sha256": "302d3c03e1d6100474e4d4062410ec1506e12744198c2772727e8e04abbbeb20"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/agents/openai.yaml",
@@ -151,18 +151,18 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/assets/matter-profile-template.md",
-      "bytes": 625,
-      "sha256": "7490a82875034a7c6dabad7605f1986ef2451431448723d8963b4457f43af646"
+      "bytes": 686,
+      "sha256": "844632d51cc0638a073c72093d729baddf7f1d6e65f91a1cfc59e60cba506e16"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/assets/review-completion-gate-template.json",
-      "bytes": 1581,
-      "sha256": "6bfba52db31f65dbbc5e6dcee6f305a9b05c175c55c936475f756394ccd677c4"
+      "bytes": 1616,
+      "sha256": "b2230d3bdebad9ed73597cc463db0a48b7ed1bf1fb4c6b751de49e8ff14b2580"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/assets/review-preferences-template.md",
-      "bytes": 1556,
-      "sha256": "9da12aa6d6f0768e0a3523b80a29fab9f912c28ca55d864252e1d5fa76dbc131"
+      "bytes": 1645,
+      "sha256": "3335b3d7e50f9341be74c32d5befc0279f9a902405fd2e8089ad8a711be4b229"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/article-digest.md",
@@ -181,8 +181,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/comment-only-review-mode.md",
-      "bytes": 3985,
-      "sha256": "7f31b417a7da7cb4699a4642b0d221759ed7935b2113e7cc092836125d8b20e4"
+      "bytes": 4525,
+      "sha256": "ef42ba9e066e77fa1786ffcd5b3361735870bb711635b1fd20191ff683d4b015"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/complete-output-example.md",
@@ -211,8 +211,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/intake-and-routing.md",
-      "bytes": 11288,
-      "sha256": "5cc836b02bdc519b3594f0fd6280f7a414739f1e59830e09da01fc55e3c35476"
+      "bytes": 12210,
+      "sha256": "3f816d5d79195860317113a773d756e46be381a61ac19f9d6e441eb2329c5157"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/legal-authorities.json",
@@ -251,8 +251,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/output-templates.md",
-      "bytes": 7348,
-      "sha256": "9f08b28dccd6aee2a1317255e459615a44985e28e4c17ff83231df05a7ac5abc"
+      "bytes": 7650,
+      "sha256": "933a976ad121968a543bbfaaf06c3aa26ff3828911a77f1200c128779503b4eb"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/party-side-positions.md",
@@ -271,8 +271,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/review-quality-gates.md",
-      "bytes": 5975,
-      "sha256": "c9832a2b5281889f66edf9343f0a5b39f7d9db9bac640a9f8e638841590a5dfa"
+      "bytes": 6167,
+      "sha256": "3e503b344ad97fa06ff1a9ca3139f1f80551c277b26660d199d549e46692f914"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/references/rmb-structure-playbook.md",
@@ -281,8 +281,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/scripts/apply_comment_plan.py",
-      "bytes": 24120,
-      "sha256": "91e0bb28bea6fb971db9538f5ccc7e5c60b8552b8baed30f7b55eb5e9e75d8af"
+      "bytes": 26670,
+      "sha256": "6e444c2c6b922763ceeccbb854a451e15271b0b804b931ccd0df678ae383c646"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/scripts/benchmark_lookup.py",
@@ -401,8 +401,8 @@
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/scripts/validate_review_completion.py",
-      "bytes": 18167,
-      "sha256": "50b1f53ea84ccaa17f57e058a3ee053f034eb9699352417e9929b028c1adc533"
+      "bytes": 19897,
+      "sha256": "d92849be1063fdfc57567fa6be574e0a1af4b49295660db916c4b5beb57df75b"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/scripts/validate_skill_consistency.py",
@@ -416,8 +416,8 @@
     },
     {
       "path": "tests/test_public_release.py",
-      "bytes": 15212,
-      "sha256": "7bdf05e174aa0c58ec80cb0069191d04af1537e115ecc25cf1b0f6a21e2c7662"
+      "bytes": 15939,
+      "sha256": "db1a5a742e9ed9f4b5f5eedddb9d5cbaee4a9edaa1c167377157995378933c2f"
     }
   ]
 }

@@ -14,12 +14,17 @@ requested result to the following template and check automatically:
 |---|---|---|---|
 | “审一下” / full review | All material issues, proposed wording and negotiation context | `Full Report` below + `assets/issue-log-template-zh.csv` or English equivalent | `scripts/validate_issue_log.py` |
 | “列出重大问题” | Decision-level negotiation points only | `Major Issue List` below + `assets/major-issue-list-template-zh.csv` or English equivalent | `scripts/make_major_issue_list.py` + `scripts/validate_major_issue_list.py` |
-| “加批注” | A separate Word copy with comments; visible text unchanged | `Comment Text` below + `assets/comment-plan-template-zh.csv` or English equivalent | `scripts/make_comment_plan.py` + `scripts/apply_comment_plan.py` |
+| “加批注” | A separate Word copy with comments under the user-confirmed display name; visible text unchanged | `Comment Text` below + `assets/comment-plan-template-zh.csv` or English equivalent | `scripts/make_comment_plan.py` + `scripts/apply_comment_plan.py --author` |
 | “审本轮红线稿” | Accepted, rejected, reopened and new issues compared with the prior round | `Counterparty Markup Review` below | `scripts/compare_contract_versions.py` + `scripts/update_major_issue_list.py` |
 
 If the user says only “审一下”, default to the first row and recommend a Major
 Issue List when decision-level points exist. Do not ask the user to select a
 CSV or script.
+
+When native Word comments or tracked revisions are requested, confirm the author
+display name before generating the Word file. A missing name may defer native
+Word generation, but it does not prevent completion of the substantive review
+or comment plan.
 
 ## Full Report
 
