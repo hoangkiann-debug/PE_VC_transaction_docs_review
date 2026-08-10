@@ -77,7 +77,18 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertIn("Gardner's Vault", (ROOT / "NOTICE").read_text(encoding="utf-8"))
         self.assertIn("Jiang Tao", (ROOT / "NOTICE").read_text(encoding="utf-8"))
         self.assertIn("Gardner's Vault", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
-        self.assertTrue((ROOT / "README.md").read_text(encoding="utf-8").startswith("# [Gardner's Vault]"))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertTrue(readme.startswith("# [Gardner's Vault]"))
+        self.assertIn("[中文](#中文介绍) | [English](#english-introduction)", readme)
+        self.assertIn("## 中文介绍", readme)
+        self.assertIn("## English Introduction", readme)
+        self.assertIn("### Core Capabilities", readme)
+        self.assertIn("### Scope and Limitations", readme)
+        self.assertIn(
+            "For matters involving PRC law, consult a practicing PRC lawyer.",
+            readme,
+        )
+        self.assertNotIn("机器识别名称为", readme)
 
     def test_platform_packages_keep_metadata_separate(self):
         manifest = json.loads((ROOT / "release-manifest.json").read_text(encoding="utf-8"))
@@ -264,12 +275,14 @@ class PublicReleaseTests(unittest.TestCase):
                         "needs_client_input": "Confirm threshold.",
                     }
                 )
-            report = comments.apply_comments(source, plan, reviewed)
+            report = comments.apply_comments(source, plan, reviewed, author="Public Reviewer", initials="PR")
             report_path.write_text(json.dumps(report), encoding="utf-8")
             rollback = comments.rollback_comments(reviewed, report_path, restored)
             self.assertTrue(report["ok"], report)
             self.assertTrue(report["visible_text_unchanged"])
             self.assertTrue(report["source_file_unchanged"])
+            self.assertEqual(report["comment_author"], "Public Reviewer")
+            self.assertTrue(report["structural_verification"]["comment_identity_ok"])
             self.assertTrue(rollback["ok"], rollback)
             self.assertTrue(rollback["visible_text_matches_source"])
 

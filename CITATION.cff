@@ -4,8 +4,8 @@ title: "[Gardner's Vault] PE/VC私募交易文件审阅"
 type: software
 authors:
   - name: "Gardner's Vault"
-version: "0.1.15"
-date-released: "2026-08-04"
+version: "0.1.16"
+date-released: "2026-08-11"
 url: "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review"
 repository-code: "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review"
 license: Apache-2.0

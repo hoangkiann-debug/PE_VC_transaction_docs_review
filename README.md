@@ -30,7 +30,8 @@
 - 追踪对方红线稿，识别新增、遗留、重开和已解决的问题；
 - 检查定义、金额、股权、权利安排和争议解决的跨文件冲突；
 - 对核心条款提示历史市场方向、不同方案的大致采用比例和谈判空间；
-- 输出问题清单、完整修改条款、Word原生批注和 Major Issue List。
+- 输出问题清单、完整修改条款、Word原生批注和 Major Issue List；
+- Word批注或修订稿会先确认作者显示名称，不会默认显示为 Codex 或其他工具名称。
 
 ### 个性化使用
 
@@ -106,8 +107,9 @@ Official versions are identified by this repository's GitHub Releases and the [S
 - Reviews capital increase agreements, subscription agreements, shareholders' agreements, articles of association, and related ancillary documents;
 - Tracks counterparty redlines and distinguishes new, outstanding, reopened, and resolved issues;
 - Checks cross-document conflicts involving definitions, amounts, capitalization, rights, and dispute-resolution arrangements;
-- Provides historical market direction, approximate adoption ranges, and negotiation space for key provisions; and
-- Produces issue lists, complete revised wording, native Word comments, and a Major Issue List.
+- Provides historical market direction, approximate adoption ranges, and negotiation space for key provisions;
+- Produces issue lists, complete revised wording, native Word comments, and a Major Issue List; and
+- Confirms the requested author display name before creating Word comments or tracked revisions, instead of defaulting to Codex or another tool name.
 
 ### Customization
 

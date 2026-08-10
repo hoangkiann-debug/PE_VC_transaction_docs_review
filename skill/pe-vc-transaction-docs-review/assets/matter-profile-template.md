@@ -11,6 +11,7 @@
 - Round:
 - Review scope:
 - Output mode:
+- Word comment / Track Changes display name (if applicable):
 - Primary / controlling language:
 - Client risk preference:
 - Key redlines:

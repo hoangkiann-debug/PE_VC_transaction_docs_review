@@ -62,6 +62,27 @@ def normalize_match_text(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip().casefold()
 
 
+def derive_initials(author: str) -> str:
+    latin_tokens = re.findall(r"[A-Za-z0-9]+", author)
+    if latin_tokens:
+        return "".join(token[0] for token in latin_tokens[:4]).upper()
+    cjk = re.findall(r"[\u3400-\u9fff]", author)
+    if cjk:
+        return "".join(cjk[:2])
+    compact = re.sub(r"\s+", "", author)
+    return compact[:2]
+
+
+def normalize_comment_identity(author: str | None, initials: str | None) -> tuple[str, str] | None:
+    normalized_author = re.sub(r"\s+", " ", author or "").strip()
+    if not normalized_author or any(ord(character) < 32 for character in normalized_author):
+        return None
+    normalized_initials = re.sub(r"\s+", "", initials or "").strip() or derive_initials(normalized_author)
+    if not normalized_initials or any(ord(character) < 32 for character in normalized_initials):
+        return None
+    return normalized_author, normalized_initials
+
+
 def read_plan(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
@@ -192,7 +213,13 @@ def find_candidates(
     return direct
 
 
-def structural_verification(path: Path, added_ids: list[int]) -> dict[str, object]:
+def structural_verification(
+    path: Path,
+    added_ids: list[int],
+    *,
+    expected_author: str,
+    expected_initials: str,
+) -> dict[str, object]:
     with zipfile.ZipFile(path) as archive:
         bad_member = archive.testzip()
         names = set(archive.namelist())
@@ -201,13 +228,24 @@ def structural_verification(path: Path, added_ids: list[int]) -> dict[str, objec
         rels = etree.fromstring(archive.read("word/_rels/document.xml.rels")) if "word/_rels/document.xml.rels" in names else None
         content_types = etree.fromstring(archive.read("[Content_Types].xml"))
     checks = {}
+    identity_checks = {}
     for comment_id in added_ids:
         value = str(comment_id)
+        matching_comments = comments.xpath("//w:comment[@w:id=$id]", namespaces=NS, id=value) if comments is not None else []
         checks[value] = {
-            "comment": bool(comments is not None and comments.xpath("//w:comment[@w:id=$id]", namespaces=NS, id=value)),
+            "comment": bool(matching_comments),
             "range_start": bool(document_root.xpath("//w:commentRangeStart[@w:id=$id]", namespaces=NS, id=value)),
             "range_end": bool(document_root.xpath("//w:commentRangeEnd[@w:id=$id]", namespaces=NS, id=value)),
             "reference": bool(document_root.xpath("//w:commentReference[@w:id=$id]", namespaces=NS, id=value)),
+        }
+        identity_checks[value] = {
+            "author": matching_comments[0].get(w("author")) if matching_comments else None,
+            "initials": matching_comments[0].get(w("initials")) if matching_comments else None,
+            "matches_expected": bool(
+                matching_comments
+                and matching_comments[0].get(w("author")) == expected_author
+                and matching_comments[0].get(w("initials")) == expected_initials
+            ),
         }
     relationship_ok = bool(
         rels is not None
@@ -217,6 +255,7 @@ def structural_verification(path: Path, added_ids: list[int]) -> dict[str, objec
         content_types.xpath("//ct:Override[@PartName='/word/comments.xml' and @ContentType=$type]", namespaces=NS, type=COMMENTS_CONTENT_TYPE)
     )
     all_ids_ok = all(all(values.values()) for values in checks.values())
+    identity_ok = all(values["matches_expected"] for values in identity_checks.values())
     return {
         "zip_ok": bad_member is None,
         "bad_zip_member": bad_member,
@@ -224,7 +263,9 @@ def structural_verification(path: Path, added_ids: list[int]) -> dict[str, objec
         "relationship": relationship_ok,
         "content_type": content_type_ok,
         "comment_ids": checks,
-        "ok": bad_member is None and comments is not None and relationship_ok and content_type_ok and all_ids_ok,
+        "comment_identity": identity_checks,
+        "comment_identity_ok": identity_ok,
+        "ok": bad_member is None and comments is not None and relationship_ok and content_type_ok and all_ids_ok and identity_ok,
         "visible_text_sha256": visible_text_hash(document_root),
     }
 
@@ -257,11 +298,24 @@ def apply_comments(
     plan: Path,
     output: Path,
     *,
-    author: str = "Codex",
-    initials: str = "CX",
+    author: str | None = None,
+    initials: str | None = None,
     allow_partial: bool = False,
     allow_ambiguous: bool = False,
 ) -> dict[str, object]:
+    identity = normalize_comment_identity(author, initials)
+    if identity is None:
+        return {
+            "source": str(source),
+            "output": str(output),
+            "ok": False,
+            "output_written": False,
+            "errors": [
+                "COMMENT-AUTHOR-001: an explicit Word comment display name is required; "
+                "do not default to Codex, AI, Agent, or Reviewer"
+            ],
+        }
+    author, initials = identity
     if source.resolve() == output.resolve():
         return {
             "source": str(source),
@@ -279,6 +333,8 @@ def apply_comments(
         "plan": str(plan),
         "source_sha256": source_hash,
         "plan_sha256": plan_hash,
+        "comment_author": author,
+        "comment_initials": initials,
         "rows": [],
         "added_comment_ids": [],
         "output_written": False,
@@ -386,7 +442,12 @@ def apply_comments(
             "[Content_Types].xml": xml_bytes(content_types),
         }
         write_docx(archive, output, overrides)
-    verification = structural_verification(output, report["added_comment_ids"])
+    verification = structural_verification(
+        output,
+        report["added_comment_ids"],
+        expected_author=author,
+        expected_initials=initials,
+    )
     report.update(
         {
             "source_visible_text_sha256": source_visible_hash,
@@ -508,8 +569,15 @@ def main() -> int:
     apply_parser.add_argument("plan", type=Path)
     apply_parser.add_argument("--output", required=True, type=Path)
     apply_parser.add_argument("--report", type=Path)
-    apply_parser.add_argument("--author", default="Codex")
-    apply_parser.add_argument("--initials", default="CX")
+    apply_parser.add_argument(
+        "--author",
+        required=True,
+        help="Word comment display name explicitly selected by the user.",
+    )
+    apply_parser.add_argument(
+        "--initials",
+        help="Optional Word comment initials; derived from --author when omitted.",
+    )
     apply_parser.add_argument("--allow-partial", action="store_true")
     apply_parser.add_argument("--allow-ambiguous", action="store_true")
     rollback_parser = subparsers.add_parser("rollback", help="Remove only comments listed in a prior apply report.")

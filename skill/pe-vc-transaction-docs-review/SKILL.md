@@ -4,7 +4,7 @@ description: "面向未上市公司股权融资的专业交易文件审阅能力
 license: Apache-2.0
 metadata:
   slug: "pe-vc-transaction-docs-review"
-  version: "0.1.15"
+  version: "0.1.16"
   display-name: "[Gardner's Vault] PE/VC私募交易文件审阅"
   summary: "面向未上市公司股权融资，覆盖初稿、红线稿、跨文件冲突、市场惯例与重大问题清单。"
   tags: "法律, PE/VC, 股权融资, 交易文件审阅"
@@ -15,7 +15,7 @@ metadata:
   homepage: "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review"
   support: "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review/issues"
   wechat-public-account: "加德纳的宝匣"
-  last-reviewed: "2026-07-22"
+  last-reviewed: "2026-08-06"
   languages: "zh-CN, en"
 ---
 
@@ -83,6 +83,7 @@ metadata:
 - 只有两个缺口可以阻止对应的立场性判断：无法判断代表哪一方；后续红线稿需要判断接受/拒绝状态但缺少上一版或既有立场。其余信息优先从文件推断，并在输出开头列明假设。
 - 若立场暂不明确，仍可先做中性的文件地图、可读性检查、版本识别和风险点定位；若版本基线缺失，仍可做当前文本风险审阅，但不得推断对方谈判状态。
 - 默认交付为按风险排序的问题清单加 Major Issue List 建议。只有用户明确要求时，才增加原生批注、完整红线稿或其他重型交付。
+- 用户要求生成带原生批注或修订痕迹的 Word 文件时，先从本次指令或已授权偏好表中读取作者显示名称；仍未提供时，只追问这一项。不得默认显示为 `Codex`、`AI`、`Agent` 或 `Reviewer`，未确认名称前可以继续实质审阅和批注计划，但不得生成该 Word 成品。
 
 英文及边缘场景可直接使用：
 
@@ -143,6 +144,7 @@ metadata:
 - 交付模式：报告、批注、两者兼有，或用户明确要求的红线稿；
 - 是否生成 Major Issue List；
 - 输出语言。
+- Word批注/修订痕迹作者显示名称（仅在要求生成相应Word成品时必需）。
 
 ### 后续红线稿审阅
 
@@ -210,7 +212,7 @@ metadata:
 11. 使用 `references/market-benchmarks-2024-2025.md`、`references/benchmark-data.json` 或 `scripts/benchmark_lookup.py` 查询市场背景。结构化数据固定包含23个唯一主题；交付前由 `scripts/validate_skill_consistency.py` 检查JSON可解析、主题无缺失/重复、必需字段完整。2025数据为主要锚点；2024与2025口径可比时使用两年平均；不可比时仅用2025并在内部记录。对外呈现按整数百分比概述，精确值只用于内部计算和核验。
 12. 法律效力或可执行性问题读取 `references/legal-authority-protocol.md`、`references/legal-authorities.json`、`references/prc-law-risk-notes.md` 和 `references/article-digest.md`，并用 `scripts/legal_authority_lookup.py` 核验效力层级、状态、定位和日期。二手文章不是一手法律依据。
 13. 按用户立场使用 `references/party-side-positions.md`。
-14. 按 `references/output-templates.md` 和 `references/comment-only-review-mode.md` 交付；需要查看成品形态时读取 `references/complete-output-example.md`。Word批注必须锚定当前可见正文中的唯一原文片段，并另存输出文件，不覆盖源文件。
+14. 按 `references/output-templates.md` 和 `references/comment-only-review-mode.md` 交付；需要查看成品形态时读取 `references/complete-output-example.md`。Word批注必须锚定当前可见正文中的唯一原文片段，并另存输出文件，不覆盖源文件；生成带批注或修订痕迹的Word文件前必须确认作者显示名称，应用报告还须核验实际写入名称与用户选择一致。
 15. 首轮重大问题生成 Major Issue List；后续轮次使用 `scripts/update_major_issue_list.py` 保持 Issue ID 稳定并更新状态。状态必须遵循用户指定口径；对方在收到我方立场后返还的版本中明确保留争议文本时，标记为 Rejected，而不是 Open。
 16. 交付前使用 `scripts/validate_issue_log.py`、`scripts/validate_major_issue_list.py` 和 `scripts/validate_skill_consistency.py` 完成适用的质量检查；再依据 `assets/review-completion-gate-template.json` 建立本事项总质检配置，并运行 `scripts/validate_review_completion.py`。只有状态为 `passed` 时才可无保留地表述“审阅完成”；`passed_with_limitations` 必须在交付首页突出披露限制；`blocked` 时不得作出任何完成表述。使用进度文件时同步标记已完成阶段和产物。中断后先运行 `scripts/review_checkpoint.py resume` 核验源文件指纹，再从首个未完成或已失效阶段继续，不重复已完成的外部动作。
 
@@ -271,6 +273,10 @@ metadata:
 
 可以。把常用立场、条款底线、可接受的 Fallback、风险偏好和输出习惯填写到 `assets/review-preferences-template.md`，每次审阅时一并提供，或在自己的本地/GitHub版本中长期维护。Skill 不会自动记住每次项目结果；只有经你明确确认的通用经验才应写回偏好表。
 
+### 8. Word批注或修订痕迹可以显示我指定的名称吗？
+
+可以。直接说明希望显示的姓名、团队名或机构简称即可，也可以把默认名称写入长期偏好表。需要生成相应Word文件而当前指令和偏好表都没有名称时，Skill 会主动询问；不会再默认显示为 Codex。
+
 更多高频问题、问题编号、应避免的错误用法和逐步修复方法见 `references/faq-and-troubleshooting.md`。
 
 ## 常见错误用法与正确处理
@@ -282,6 +288,7 @@ metadata:
 | 把扫描失败、加密或损坏文件当作“没有问题” | 文件实际未被读取 | OCR、解密后重传，或明确标记为未实质审阅 |
 | 把市场采用比例当成法律规定 | 市场惯例不等于法律效力 | 市场数据用于谈判，法律问题另查现行依据 |
 | 要求自动覆盖原始Word文件 | 容易破坏源文件和审计链 | 始终另存批注或红线版本并保留验证报告 |
+| 未确认显示名称就直接生成Word批注或修订稿 | 成品会错误显示工具或模型名称 | 先确认作者显示名称；未确认时只交付批注计划，不生成Word成品 |
 | 用本 Skill 审基金设立备案、已上市公司证券争议或独立BD许可协议 | 超出主要条款体系 | 改用对应专业流程，或先明确仅审与本轮未上市公司融资直接相关的部分 |
 | 未经确认跨项目引用其他交易材料 | 可能混淆事项边界 | 默认只使用当前事项材料；跨事项比较需用户明确授权 |
 
@@ -300,6 +307,7 @@ metadata:
 
 - `references/review-quality-gates.md` 是完成标准：文件不可读、后续轮次缺基线却作接受/拒绝结论、或只依据未核验/草案来源作法律结论，均不算审阅完成。
 - `scripts/validate_review_completion.py` 是最终完成状态的统一闸门：它汇总事项身份、源文件指纹、16个阶段、问题清单、重大问题清单、跨文件检查、Word批注完整性、交付文件、限制披露及判断性质量复核。该复核由审阅Agent自动填写证据，不要求用户另行操作；任一必需检查失败即返回 `blocked`。
+- Word原生批注的完成检查同时核对用户确认的显示名称、应用报告中的名称及DOCX实际写入名称；任一不一致均阻止完成表述。
 - 已上市公司自身的对赌、回购或证券争议不进入本 Skill；未上市目标公司的Pre-IPO特殊权利安排，以及上市公司作为投资人投资未上市目标公司，仍可适用。
 - 涉及中国法律相关事项，请咨询执业中国律师；涉及非中国法管辖事项，请咨询相应法域的执业律师。
 - 不默认缺失的披露函、章程、side letter、ESOP、VIE文件或批准文件“没有问题”。

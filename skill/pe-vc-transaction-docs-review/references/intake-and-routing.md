@@ -8,6 +8,7 @@ Resolve before substantive review, using the user's instructions and preliminary
 - User role and review purpose: lawyer work product, in-house review, business negotiation, or research draft for lawyer verification.
 - Review scope: full text or Track Changes only.
 - Output mode: full report, comments beside provisions, or both.
+- Word comment / Track Changes display name, but only when the requested output will contain native comments or tracked revisions. Read it first from the current instruction or an authorized preference profile; if still missing, ask one short question before generating the Word file.
 - Major Issue List: create/update/none. For first drafts, ask whether to seed one for material negotiation points. For later drafts, ask for the prior Major Issue List if available.
 - Output language: match the primary transaction-document language unless the user instructs otherwise.
 - Structure: RMB onshore, offshore USD direct holding, or offshore USD VIE.
@@ -28,6 +29,12 @@ corresponding directional conclusion:
 - a later-round acceptance/rejection judgment is requested without a prior
   draft or verified prior position, in which case current-text risk review may
   continue but negotiation status must wait.
+
+A third, delivery-only gap applies when native Word comments or tracked
+revisions are requested: the author display name must be explicit. This does
+not block substantive review or a comment plan, but it blocks generation of the
+Word output. Never silently use `Codex`, `AI`, `Agent`, or `Reviewer` as the
+author. Ask: `请确认希望 Word 批注/修订痕迹显示的作者名称（例如姓名、团队名或机构简称）。`
 
 Before asking the user, perform pre-intake triage:
 
@@ -59,6 +66,7 @@ For first-draft full-package review, mandatory confirmations are:
 - Structure, or permission to infer structure from the documents.
 - Governing law/dispute forum and local-counsel flag preference.
 - Output language rule.
+- Word comment / Track Changes display name, if that Word output is requested.
 
 After pre-intake triage, ask only for a blocking client-side or version-baseline
 gap. Infer the remaining items when the documents support a reliable inference;
@@ -73,6 +81,7 @@ For second-or-later Track Changes / counterparty markup review, mandatory confir
 - Whether client side, structure, governing law/dispute forum, and output language remain the same as prior round.
 - Output mode: delta review memo, updated Major Issue List, clause-level comments/comment plan, or both/all.
 - Major Issue List handling: update existing list, create one if none exists, or skip it.
+- Word comment / Track Changes display name, if the current-round deliverable will contain new comments or tracked revisions.
 
 For later-round review, first determine whether the current files or user instructions already provide the round, current markup, prior baseline, client side, structure/law, output mode, and Major Issue List handling. Ask only for unresolved items.
 

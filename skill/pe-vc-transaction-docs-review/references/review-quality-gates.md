@@ -21,6 +21,7 @@ authorizes assumptions for:
 - Current matter and client side.
 - Review round and scope.
 - Output mode and language.
+- For native Word comments or tracked revisions, the author display name selected by the user or an authorized preference profile.
 - Structure and governing law, or permission to infer them.
 - Confidentiality and cross-matter boundary.
 - For later rounds, the available version-chain baseline and the limitations
@@ -129,9 +130,10 @@ Before delivery:
 - Match the primary document language.
 - Confirm requested output mode and that comments-only review did not modify the
   source document.
-- For native comments, confirm unique anchors, separate output, unchanged visible
-  text, valid OOXML comment wiring, inserted-count parity, clean render, and a
-  tested rollback report.
+- For native comments, confirm the author display name matches the user's
+  selection, plus unique anchors, separate output, unchanged visible text,
+  valid OOXML comment wiring, inserted-count parity, clean render, and a tested
+  rollback report.
 - Keep the Major Issue List to exactly five semantic columns.
 - Remove accidental absolute paths, unrelated matter names, temporary files,
   and internal benchmark source names from user-facing outputs.
