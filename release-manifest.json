@@ -2,7 +2,7 @@
   "repository": "PE_VC_transaction_docs_review",
   "display_name": "[Gardner's Vault] PE/VC私募交易文件审阅",
   "skill_id": "pe-vc-transaction-docs-review",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "release_date": "2026-12-02",
   "official_publisher": "Gardner's Vault",
   "copyright_holder": "Jiang Tao",
@@ -13,13 +13,13 @@
   "packages": [
     {
       "platform": "codex",
-      "path": "dist/PE_VC_transaction_docs_review-0.1.17-codex.zip",
-      "sha256": "b8c7e3d1456deb06d258d1bfcd87e614add9fd684332f801ca369dcf7281fe22"
+      "path": "dist/PE_VC_transaction_docs_review-0.1.18-codex.zip",
+      "sha256": "36b82fd515bccafd1ca7233cddf356f61c9eceffc8cec976db5a2c99e521b173"
     },
     {
       "platform": "skillhub-workbuddy",
-      "path": "dist/PE_VC_transaction_docs_review-0.1.17-workbuddy.zip",
-      "sha256": "6d59c9fdf2ab63d8bec5511e49d8755f8f77a9d00db642731bc7d9783c4dcaa9"
+      "path": "dist/PE_VC_transaction_docs_review-0.1.18-workbuddy.zip",
+      "sha256": "45c778fa2129beceafdfe0d38fb8d604de016a7868708bda636211faecb152b8"
     }
   ],
   "file_count": 75,
@@ -41,13 +41,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 2234,
-      "sha256": "616798181c0650e9352eb557af837bf5b75b17c4989a60f2c0d8e46e384555a1"
+      "bytes": 2402,
+      "sha256": "685531d2b15f94c62f686d85e34165865fc0e1e457a67fa37909759bd6165a48"
     },
     {
       "path": "CITATION.cff",
       "bytes": 562,
-      "sha256": "ac24cf5c341b7b3a056d3b87ef5cf99a52f3f32f5db4ff19d7eb6598db01dd11"
+      "sha256": "1cccd7d3f39e7dbb7542cfdb05dad989f44cf4d28fe4e51ecdc859e01007d51f"
     },
     {
       "path": "DISCLAIMER.md",
@@ -102,7 +102,7 @@
     {
       "path": "skill/pe-vc-transaction-docs-review/SKILL.md",
       "bytes": 29383,
-      "sha256": "5e9800c1b9465c5d3c8292332f7fe2cc1b5d9eed9632965485e0aff14a2fd81f"
+      "sha256": "f478a41832f0aba882e1c45e770bc161e214d6219640b90c9ff23e37ab7a88a4"
     },
     {
       "path": "skill/pe-vc-transaction-docs-review/agents/openai.yaml",
