@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from ocr_pdf_macos import find_pdftoppm, natural_page_key
+
 
 MANUAL_GUIDANCE = (
     "请提供以下任一种替代材料：1. 带可搜索文字层的PDF；2. 原始Word文件；"
@@ -27,11 +29,12 @@ def fail(code: str, message: str, next_step: str, return_code: int = 2) -> int:
 
 def available_engines() -> list[str]:
     engines = []
-    if platform.system() == "Darwin" and shutil.which("swift") and shutil.which("pdftoppm"):
+    pdftoppm = find_pdftoppm()
+    if platform.system() == "Darwin" and shutil.which("swift") and pdftoppm:
         engines.append("macos-vision")
     if shutil.which("ocrmypdf") and shutil.which("pdftotext"):
         engines.append("ocrmypdf")
-    if shutil.which("tesseract") and shutil.which("pdftoppm"):
+    if shutil.which("tesseract") and pdftoppm:
         engines.append("tesseract")
     return engines
 
@@ -53,13 +56,30 @@ def run_macos(pdf: Path, output: Path | None, max_pages: int, dpi: int) -> int:
     return subprocess.run(command, check=False).returncode
 
 
-def run_ocrmypdf(pdf: Path, output: Path | None) -> int:
+def tesseract_language(requested: str) -> tuple[str, str | None]:
+    listed = subprocess.run(["tesseract", "--list-langs"], text=True, capture_output=True, check=False)
+    available = set(listed.stdout.split())
+    wanted = [item for item in requested.split("+") if item in available]
+    if not wanted and "eng" in available:
+        return "eng", "Requested OCR languages were unavailable; fell back to English."
+    return "+".join(wanted), None
+
+
+def run_ocrmypdf(pdf: Path, output: Path | None, dpi: int = 200, language: str = "chi_sim+eng") -> int:
+    selected_language = language
+    if language and shutil.which("tesseract"):
+        resolved_lang, warning = tesseract_language(language)
+        if warning:
+            print(f"[OCR-LANGUAGE-001] {warning}", file=sys.stderr)
+        if resolved_lang:
+            selected_language = resolved_lang
     with tempfile.TemporaryDirectory(prefix="pevc_ocr_") as tmp:
         searchable = Path(tmp) / "searchable.pdf"
-        generated = subprocess.run(
-            ["ocrmypdf", "--skip-text", "--deskew", str(pdf), str(searchable)],
-            text=True, capture_output=True, check=False,
-        )
+        cmd = ["ocrmypdf", "--skip-text", "--deskew", "--image-dpi", str(dpi)]
+        if selected_language:
+            cmd += ["-l", selected_language]
+        cmd += [str(pdf), str(searchable)]
+        generated = subprocess.run(cmd, text=True, capture_output=True, check=False)
         if generated.returncode != 0:
             return fail("OCR-ENGINE-001", generated.stderr.strip() or "OCRmyPDF failed.", "Try Tesseract, macOS Vision, or provide a searchable PDF.", 1)
         extracted = subprocess.run(
@@ -71,16 +91,10 @@ def run_ocrmypdf(pdf: Path, output: Path | None) -> int:
         return write_or_print(extracted.stdout, output)
 
 
-def tesseract_language(requested: str) -> tuple[str, str | None]:
-    listed = subprocess.run(["tesseract", "--list-langs"], text=True, capture_output=True, check=False)
-    available = set(listed.stdout.split())
-    wanted = [item for item in requested.split("+") if item in available]
-    if not wanted and "eng" in available:
-        return "eng", "Requested OCR languages were unavailable; fell back to English."
-    return "+".join(wanted), None
-
-
 def run_tesseract(pdf: Path, output: Path | None, max_pages: int, dpi: int, language: str) -> int:
+    pdftoppm = find_pdftoppm()
+    if not pdftoppm:
+        return fail("OCR-TOOL-001", "pdftoppm is unavailable.", "Install Poppler or provide a searchable PDF.")
     selected_language, warning = tesseract_language(language)
     if not selected_language:
         return fail("OCR-TOOL-003", "No requested Tesseract language data is installed.", "Install chi_sim and/or eng language data, or provide a searchable PDF.")
@@ -88,13 +102,13 @@ def run_tesseract(pdf: Path, output: Path | None, max_pages: int, dpi: int, lang
         print(f"[OCR-LANGUAGE-001] {warning}", file=sys.stderr)
     with tempfile.TemporaryDirectory(prefix="pevc_tesseract_") as tmp:
         prefix = Path(tmp) / "page"
-        command = ["pdftoppm", "-png", "-r", str(dpi)]
+        command = [pdftoppm, "-png", "-r", str(dpi)]
         if max_pages:
             command += ["-f", "1", "-l", str(max_pages)]
         converted = subprocess.run(command + [str(pdf), str(prefix)], text=True, capture_output=True, check=False)
         if converted.returncode != 0:
             return fail("OCR-CONVERT-001", converted.stderr.strip() or "PDF page conversion failed.", "Provide a decrypted PDF or original Word file.", 1)
-        pages = sorted(Path(tmp).glob("page-*.png"))
+        pages = sorted(Path(tmp).glob("page-*.png"), key=natural_page_key)
         chunks = []
         for number, image in enumerate(pages, start=1):
             result = subprocess.run(
@@ -115,7 +129,7 @@ def run_engine(engine: str, pdf: Path, output: Path | None, max_pages: int, dpi:
     if engine == "ocrmypdf":
         if max_pages:
             return fail("OCR-INPUT-003", "--max-pages is not supported by the OCRmyPDF route.", "Use Tesseract/macOS Vision or omit --max-pages.")
-        return run_ocrmypdf(pdf, output)
+        return run_ocrmypdf(pdf, output, dpi, language)
     return run_tesseract(pdf, output, max_pages, dpi, language)
 
 

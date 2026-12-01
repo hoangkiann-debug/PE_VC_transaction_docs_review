@@ -87,7 +87,8 @@ was reviewed.
   obligations. Define the qualified buyer/investor, minimum price, time period,
   evidence of efforts, substitute performance or damages, transfer-against-payment,
   and interaction with any waiver or suspension of redemption rights.
-- Caps and founder liability limits.
+- Caps and founder liability limits: specify net-after-tax realizable equity value (deducting individual income tax and disposal costs) on the founder side, and add a Cap Fall-Away trigger on the investor side if founders fail to cooperate in good faith with equity disposal/liquidation within an agreed period (e.g., 60-90 days).
+- Price-rate judicial scrutiny: evaluate composite redemption return plus overdue default interest against Civil Code Article 585 and common PRC judicial reduction benchmarks (e.g., 24% per annum / 4x LPR analogies).
 - Transfer/release: assumption, obligee consent, novation, continuing liability,
   founder departure, spouse/guarantee scope and security realization.
 - Insolvency and enforcement: acceleration, claim filing, preservation, asset
@@ -248,7 +249,8 @@ was reviewed.
 - For AI/robotics targets, also test model and training-data rights, employee and
   contractor IP chain, algorithms/filings, product and safety exposure, hardware
   and supply-chain rights, source-code access and cybersecurity.
-- IPO/listing termination, suspension, restoration, or conversion of special shareholder rights.
+- IPO/listing termination, suspension, restoration, or conversion of special shareholder rights: distinguish A-share IPO cleanup under CSRC Issuance Guideline No. 4 (`4-3 对赌协议`, four inquiry factors, substantive equity and accounting assessment, release timing and effect of revival) from overseas/HKEX IPO filing under CSRC Overseas Listing Trial Measures (`证监会公告〔2023〕43号`) and exchange pre-IPO guidance.
+- Cross-border investment restrictions and tax: check QFLP onshore FX/negative-list scope, U.S. CFIUS / `31 C.F.R. Part 850` Outbound Investment Security Program representations/LP excuse rights (semiconductors, quantum, AI), SAFE Circular 7 post-IPO ESOP FX registration, and SAT Bulletin 7 voluntary transaction reporting versus statutory withholding/self-filing, and contractual tax indemnity.
 
 ## 17. Tax, Costs, Confidentiality, and Publicity
 

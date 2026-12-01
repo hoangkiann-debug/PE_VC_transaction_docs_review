@@ -286,6 +286,70 @@ class PublicReleaseTests(unittest.TestCase):
             self.assertTrue(rollback["ok"], rollback)
             self.assertTrue(rollback["visible_text_matches_source"])
 
+    @unittest.skipUnless(importlib.util.find_spec("lxml"), "lxml optional dependency not installed")
+    def test_native_word_redline_apply_and_rollback(self):
+        redlines = load_module("apply_redline_plan")
+        target_text = "Any expenditure requires prior investor consent."
+        replacement_text = "Any expenditure exceeding RMB 500,000 requires prior investor consent."
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "agreement.docx"
+            redlined = root / "redlined.docx"
+            restored = root / "restored.docx"
+            plan = root / "redlines.csv"
+            report_path = root / "redline-report.json"
+            document = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                f'<w:body><w:p><w:r><w:t>{target_text}</w:t></w:r></w:p></w:body></w:document>'
+            )
+            with zipfile.ZipFile(source, "w") as archive:
+                archive.writestr("word/document.xml", document)
+            with plan.open("w", newline="", encoding="utf-8-sig") as handle:
+                writer = csv.DictWriter(
+                    handle,
+                    fieldnames=["File", "Location", "Target Text", "Replacement Text"],
+                )
+                writer.writeheader()
+                writer.writerow(
+                    {
+                        "File": source.name,
+                        "Location": "paragraph 1",
+                        "Target Text": target_text,
+                        "Replacement Text": replacement_text,
+                    }
+                )
+            report = redlines.apply_redlines(source, plan, redlined, author="Company Counsel")
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            rollback = redlines.rollback_redlines(redlined, report_path, restored)
+            self.assertTrue(report["ok"], report)
+            self.assertEqual(report["revision_author"], "Company Counsel")
+            self.assertTrue(report["structural_verification"]["before_text_matches_source"])
+            self.assertTrue(report["structural_verification"]["revision_identity_ok"])
+            self.assertTrue(rollback["ok"], rollback)
+            self.assertTrue(rollback["visible_text_matches_source"])
+
+    def test_manifest_excludes_gitignored_dist_and_verifies_files(self):
+        manifest = json.loads((ROOT / "release-manifest.json").read_text(encoding="utf-8"))
+        paths = [entry["path"] for entry in manifest["files"]]
+        self.assertTrue(all(not path.startswith("dist/") for path in paths))
+        for entry in manifest["files"]:
+            target = ROOT / entry["path"]
+            self.assertTrue(target.is_file(), f"missing manifest file: {entry['path']}")
+            self.assertEqual(target.stat().st_size, entry["bytes"])
+
+    def test_public_benchmark_has_no_decimal_percentages_or_internal_flag(self):
+        raw_json = (SKILL / "references" / "benchmark-data.json").read_text(encoding="utf-8")
+        raw_md = (SKILL / "references" / "market-benchmarks-2024-2025.md").read_text(encoding="utf-8")
+        self.assertNotRegex(raw_json, r"\d+\.\d+%")
+        self.assertNotRegex(raw_md, r"\d+\.\d+%")
+        self.assertNotIn('"calculations"', raw_json)
+        internal_try = subprocess.run(
+            [sys.executable, str(SCRIPTS / "benchmark_lookup.py"), "redemption", "--internal"],
+            text=True, capture_output=True, check=False,
+        )
+        self.assertNotEqual(internal_try.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,12 +9,16 @@ import json
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
+import apply_comment_plan
 import review_checkpoint
 
 
 SCHEMA_VERSION = 1
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 TERMINAL_STAGE_STATUSES = {"completed", "completed_with_limitations", "not_applicable"}
 JUDGMENT_GATE_NAMES = {
     "matter_and_authority",
@@ -23,8 +27,27 @@ JUDGMENT_GATE_NAMES = {
     "delivery_and_confidentiality",
 }
 JUDGMENT_GATE_STATUSES = {"passed", "passed_with_limitations", "blocked"}
-ABSOLUTE_USER_PATH = re.compile(r"/(?:Users|Volumes)/[^\s\"'<>]+")
+FORBIDDEN_TOOL_AUTHOR_NAMES = {
+    "codex",
+    "workbuddy",
+    "claude",
+    "chatgpt",
+    "openai",
+    "ai",
+    "agent",
+    "llm",
+    "bot",
+    "assistant",
+}
+ABSOLUTE_USER_PATH = re.compile(r"(?:/(?:Users|Volumes|home)/[^\s\"'<>]+|[A-Za-z]:\\Users\\[^\s\"'<>]+)")
 INTERNAL_SOURCE_NAME = re.compile(r"(?!)")
+BENCHMARK_ATTRIBUTION_RE = re.compile(
+    r"(?:根据|引自|源自|援引|参照|据)[^。\n；;，,]{0,30}(?:律所|律师事务所|项目数据分析报告|年度报告|白皮书|蓝皮书)"
+    r"|(?:律所|律师事务所)[^。\n；;，,]{0,20}(?:VC/?PE|私募|年度|项目数据)[^。\n；;，,]{0,20}(?:报告|统计)"
+    r"|\baccording to [^.\n;,]{0,40}(?:law firm|annual deal|vc/?pe project data)[^.\n;,]{0,30}(?:report|survey|study)\b"
+    r"|\bbenchmark-data\.json\b|\bsource_registry\b|\baudit_benchmark_provenance\b",
+    re.I,
+)
 PRIVATE_TREE_NAME = re.compile(r"(?!)")
 
 
@@ -36,9 +59,25 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _clean_optional_str(value: object) -> str:
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
 def resolve_path(base: Path, value: object) -> Path:
     path = Path(str(value)).expanduser()
     return path.resolve() if path.is_absolute() else (base / path).resolve()
+
+
+def _resolve_report_target(base: Path, report_dir: Path, raw_value: object) -> Path:
+    raw_path = Path(str(raw_value)).expanduser()
+    if raw_path.is_absolute():
+        return raw_path.resolve()
+    candidate_base = (base / raw_path).resolve()
+    if candidate_base.exists():
+        return candidate_base
+    return (report_dir / raw_path).resolve()
 
 
 def load_json(path: Path) -> object:
@@ -61,6 +100,27 @@ def run_validator(script: Path, artifact: Path) -> tuple[bool, str]:
     )
     detail = (process.stdout.strip() or process.stderr.strip() or f"return code {process.returncode}")[:2000]
     return process.returncode == 0, detail
+
+
+def _collect_report_paths(
+    artifacts: dict[str, object],
+    single_key: str,
+    plural_key: str,
+    base: Path,
+) -> tuple[list[Path], str | None]:
+    paths: list[Path] = []
+    single_val = artifacts.get(single_key)
+    if single_val:
+        paths.append(resolve_path(base, single_val))
+    plural_val = artifacts.get(plural_key)
+    if plural_val is not None:
+        if not isinstance(plural_val, list) or not all(isinstance(item, str) and item.strip() for item in plural_val):
+            return paths, f"artifacts.{plural_key} must be a list of non-empty path strings"
+        for item in plural_val:
+            resolved = resolve_path(base, item)
+            if resolved not in paths:
+                paths.append(resolved)
+    return paths, None
 
 
 def validate_checkpoint(
@@ -95,7 +155,7 @@ def validate_checkpoint(
         checks.append(machine_check("checkpoint", False, str(exc), str(checkpoint_path)))
         return None, sources
 
-    matter_id = str(config.get("matter_id", "")).strip()
+    matter_id = _clean_optional_str(config.get("matter_id"))
     identity_ok = bool(matter_id) and state.get("matter_id") == matter_id
     checks.append(
         machine_check(
@@ -133,19 +193,87 @@ def validate_checkpoint(
     return state, sources
 
 
+def _verify_markup_disk_binding(
+    report: dict[str, object],
+    report_path: Path,
+    base: Path,
+    sources: list[Path],
+    declared: set[Path],
+    kind: str,
+    author: str,
+) -> tuple[bool, list[str]]:
+    try:
+        if report.get("output_written") is not True:
+            raise ValueError("no verified output written")
+        source, output = (_resolve_report_target(base, report_path.parent, report[k]) for k in ("source", "output"))
+        if source not in sources or output not in declared or source == output or output.suffix.lower() != ".docx":
+            raise ValueError("source or Word deliverable not explicitly declared")
+        for path, key in ((source, "source_sha256"), (output, "output_sha256")):
+            if sha256_file(path) != report.get(key):
+                raise ValueError(f"{key} missing or mismatched")
+        ids = report.get(f"added_{kind}_ids")
+        if (not isinstance(ids, list) or not ids or any(type(i) is not int or i < 0 for i in ids)
+                or len(ids) != len(set(ids)) or len(ids) != report.get(f"added_{kind}_count")):
+            raise ValueError(f"invalid {kind} IDs/count")
+        etree = apply_comment_plan._require_lxml()
+        def inspect(path):
+            with zipfile.ZipFile(path) as z:
+                types = etree.fromstring(z.read("[Content_Types].xml"))
+                rels = etree.fromstring(z.read("_rels/.rels"))
+                if (not any(t.get("PartName") == "/word/document.xml" and
+                            "wordprocessingml.document.main+xml" in t.get("ContentType", "") for t in types)
+                        or not any(r.get("Type", "").endswith("/officeDocument") and
+                                   r.get("Target", "").lstrip("/") == "word/document.xml" for r in rels)):
+                    raise ValueError("invalid Word main-document relationship or content type")
+                doc = etree.fromstring(z.read("word/document.xml"))
+                if kind == "comment":
+                    nodes = (etree.fromstring(z.read("word/comments.xml")).iter(apply_comment_plan.w("comment"))
+                             if "word/comments.xml" in z.namelist() else ())
+                else:
+                    nodes = doc.xpath("//w:ins | //w:del", namespaces=apply_comment_plan.NS)
+                keys = [n.get(apply_comment_plan.w("id")) for n in nodes]
+                return apply_comment_plan.visible_text_hash(doc), sorted(keys)
+        before, old = inspect(source)
+        after, new = inspect(output)
+        id_strings = {str(i) for i in ids}
+        if (id_strings.intersection(old) or sorted(old + list(id_strings)) != new
+                or before != report.get("source_visible_text_sha256")
+                or after != report.get("output_visible_text_sha256")):
+            raise ValueError("Word text or actual markup IDs differ from the apply report")
+        if kind == "comment":
+            checked = apply_comment_plan.structural_verification(
+                output, ids, expected_author=author, expected_initials=report["comment_initials"])
+            ok = before == after and checked["ok"]
+        else:
+            import apply_redline_plan
+            checked = apply_redline_plan.structural_verification(output, ids, expected_author=author,
+                                                                 source_before_hash=before)
+            ok = checked["ok"]
+        if not ok:
+            raise ValueError("native Word structure, author or reconstructed source did not verify")
+    except (OSError, ValueError, TypeError, SyntaxError, KeyError, RuntimeError, zipfile.BadZipFile) as exc:
+        return False, [f"{report_path.name}: {exc}"]
+    return True, []
+
+
 def validate_artifacts(
     config: dict[str, object],
     base: Path,
     sources: list[Path],
     checks: list[dict[str, object]],
-) -> list[Path]:
+) -> tuple[list[Path], set[Path]]:
     artifacts = config.get("artifacts")
     if not isinstance(artifacts, dict):
         checks.append(machine_check("artifacts", False, "artifacts object is required"))
-        return []
+        return [], set()
     scripts = Path(__file__).resolve().parent
     requirements = config.get("requirements") if isinstance(config.get("requirements"), dict) else {}
-    deliverables: list[Path] = []
+    all_artifacts: list[Path] = []
+    machine_reports: set[Path] = set()
+    source_hashes = {sha256_file(path) for path in sources if path.is_file()}
+
+    extra = artifacts.get("deliverables", [])
+    declared = {resolve_path(base, p) for p in extra if isinstance(p, str)} if isinstance(extra, list) else set()
 
     issue_value = artifacts.get("issue_log")
     if not issue_value:
@@ -157,7 +285,7 @@ def validate_artifacts(
         else:
             ok, detail = run_validator(scripts / "validate_issue_log.py", issue_log)
             checks.append(machine_check("issue_log", ok, detail, str(issue_log)))
-            deliverables.append(issue_log)
+            all_artifacts.append(issue_log)
 
     major_required = bool(requirements.get("major_issue_list", False))
     major_value = artifacts.get("major_issue_list")
@@ -170,7 +298,7 @@ def validate_artifacts(
         else:
             ok, detail = run_validator(scripts / "validate_major_issue_list.py", major)
             checks.append(machine_check("major_issue_list", ok, detail, str(major)))
-            deliverables.append(major)
+            all_artifacts.append(major)
 
     matrix_required = bool(requirements.get("package_matrix", False))
     matrix_value = artifacts.get("package_matrix")
@@ -191,80 +319,198 @@ def validate_artifacts(
                 else f"document_count={document_count}; extraction_errors={extraction_errors}"
             )
             checks.append(machine_check("package_matrix", ok, detail, str(matrix_path)))
-            deliverables.append(matrix_path)
+            all_artifacts.append(matrix_path)
+            machine_reports.add(matrix_path)
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
             checks.append(machine_check("package_matrix", False, f"invalid package matrix: {exc}", str(matrix_path)))
 
+    # Native Word comments validation (single or multi-document)
     comment_required = bool(requirements.get("native_comments", False))
-    expected_comment_author = str(requirements.get("native_comment_author", "")).strip()
-    comment_value = artifacts.get("comment_apply_report")
-    if comment_required or comment_value:
+    expected_comment_author = _clean_optional_str(requirements.get("native_comment_author"))
+    comment_reports, comment_reports_err = _collect_report_paths(
+        artifacts, "comment_apply_report", "comment_apply_reports", base
+    )
+    if comment_required or comment_reports or comment_reports_err:
+        comment_author_ok = bool(expected_comment_author) and not apply_comment_plan.is_forbidden_author_name(
+            expected_comment_author
+        )
         checks.append(
             machine_check(
                 "native_comment_author_selection",
-                bool(expected_comment_author),
+                comment_author_ok,
                 f"Word comment display name confirmed as {expected_comment_author!r}"
-                if expected_comment_author
-                else "requirements.native_comment_author is required; do not default to Codex, AI, Agent, or Reviewer",
+                if comment_author_ok
+                else "requirements.native_comment_author must be an explicit confirmed display name; do not use None, Codex, AI, Agent, or Reviewer",
             )
         )
-    if comment_required and not comment_value:
+    if comment_reports_err:
+        checks.append(machine_check("native_comments", False, comment_reports_err))
+    elif comment_required and not comment_reports:
         checks.append(machine_check("native_comments", False, "comment apply report is required"))
-    elif comment_value:
-        report_path = resolve_path(base, comment_value)
-        try:
-            report = load_json(report_path)
-            if not isinstance(report, dict):
-                raise ValueError("comment apply report must be a JSON object")
-            structural = report.get("structural_verification")
-            structural = structural if isinstance(structural, dict) else {}
-            actual_comment_author = str(report.get("comment_author", "")).strip()
-            actual_comment_initials = str(report.get("comment_initials", "")).strip()
-            identity_ok = bool(
-                expected_comment_author
-                and actual_comment_author == expected_comment_author
-                and actual_comment_initials
-                and structural.get("comment_identity_ok") is True
-            )
-            checks.append(
-                machine_check(
-                    "native_comment_identity",
-                    identity_ok,
-                    f"Word comments use confirmed display name {actual_comment_author!r}"
-                    if identity_ok
-                    else (
-                        "Word comment identity does not match the confirmed display name: "
-                        f"expected={expected_comment_author!r}, actual={actual_comment_author!r}"
-                    ),
-                    str(report_path),
+    elif comment_reports:
+        all_identity_ok = True
+        all_reports_ok = True
+        identity_details: list[str] = []
+        report_details: list[str] = []
+        for report_path in comment_reports:
+            try:
+                report = load_json(report_path)
+                if not isinstance(report, dict):
+                    raise ValueError("comment apply report must be a JSON object")
+                structural = report.get("structural_verification")
+                structural = structural if isinstance(structural, dict) else {}
+                actual_comment_author = _clean_optional_str(report.get("comment_author"))
+                actual_comment_initials = _clean_optional_str(report.get("comment_initials"))
+                identity_ok = bool(
+                    expected_comment_author
+                    and not apply_comment_plan.is_forbidden_author_name(expected_comment_author)
+                    and actual_comment_author == expected_comment_author
+                    and not apply_comment_plan.is_forbidden_author_name(actual_comment_author)
+                    and actual_comment_initials
+                    and structural.get("comment_identity_ok") is True
                 )
-            )
-            ok = all(
-                (
-                    report.get("ok") is True,
-                    report.get("visible_text_unchanged") is True,
-                    report.get("source_file_unchanged") is True,
-                    int(report.get("added_comment_count", 0)) > 0,
-                    int(report.get("failed_rows", 0)) == 0,
-                    identity_ok,
+                if not identity_ok:
+                    all_identity_ok = False
+                    identity_details.append(
+                        f"{report_path.name}: expected={expected_comment_author!r}, actual={actual_comment_author!r}"
+                    )
+                disk_ok, disk_errors = _verify_markup_disk_binding(
+                    report, report_path, base, sources, declared, "comment", expected_comment_author
                 )
-            )
-            checks.append(
-                machine_check(
-                    "native_comments",
-                    ok,
-                    "native comments passed source and visible-text integrity checks"
-                    if ok
-                    else "native comment integrity report is incomplete or failed",
-                    str(report_path),
+                ok = all(
+                    (
+                        report.get("ok") is True,
+                        report.get("visible_text_unchanged") is True,
+                        report.get("source_file_unchanged") is True,
+                        int(report.get("added_comment_count", 0)) > 0,
+                        int(report.get("failed_rows", 0)) == 0,
+                        identity_ok,
+                        disk_ok,
+                    )
                 )
+                if not ok:
+                    all_reports_ok = False
+                    report_details.extend(disk_errors or [f"{report_path.name}: integrity check failed"])
+                all_artifacts.append(report_path)
+                machine_reports.add(report_path)
+            except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                all_identity_ok = False
+                all_reports_ok = False
+                report_details.append(f"{report_path.name}: invalid comment report ({exc})")
+        checks.append(
+            machine_check(
+                "native_comment_identity",
+                all_identity_ok,
+                f"Word comments use confirmed display name {expected_comment_author!r}"
+                if all_identity_ok
+                else "Word comment identity mismatch: " + "; ".join(identity_details or report_details),
+                ", ".join(str(p) for p in comment_reports),
             )
-            deliverables.append(report_path)
-        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
-            checks.append(machine_check("native_comments", False, f"invalid comment report: {exc}", str(report_path)))
+        )
+        checks.append(
+            machine_check(
+                "native_comments",
+                all_reports_ok,
+                f"native comments passed source, visible-text, and disk integrity checks ({len(comment_reports)} report(s))"
+                if all_reports_ok
+                else "native comment integrity failed: " + "; ".join(report_details or identity_details),
+                ", ".join(str(p) for p in comment_reports),
+            )
+        )
 
-    extra = artifacts.get("deliverables", [])
-    if not isinstance(extra, list):
+    # Native Word Track Changes validation (single or multi-document)
+    redline_required = bool(requirements.get("native_redlines", False))
+    expected_redline_author = _clean_optional_str(requirements.get("native_redline_author"))
+    redline_reports, redline_reports_err = _collect_report_paths(
+        artifacts, "redline_apply_report", "redline_apply_reports", base
+    )
+    if redline_required or redline_reports or redline_reports_err:
+        redline_author_ok = bool(expected_redline_author) and not apply_comment_plan.is_forbidden_author_name(
+            expected_redline_author
+        )
+        checks.append(
+            machine_check(
+                "native_redline_author_selection",
+                redline_author_ok,
+                f"Word revision display name confirmed as {expected_redline_author!r}"
+                if redline_author_ok
+                else "requirements.native_redline_author must be an explicit confirmed display name; do not use None, Codex, AI, Agent, or Reviewer",
+            )
+        )
+    if redline_reports_err:
+        checks.append(machine_check("native_redlines", False, redline_reports_err))
+    elif redline_required and not redline_reports:
+        checks.append(machine_check("native_redlines", False, "redline apply report is required"))
+    elif redline_reports:
+        all_redline_id_ok = True
+        all_redline_ok = True
+        redline_id_details: list[str] = []
+        redline_details: list[str] = []
+        for report_path in redline_reports:
+            try:
+                report = load_json(report_path)
+                if not isinstance(report, dict):
+                    raise ValueError("redline apply report must be a JSON object")
+                structural = report.get("structural_verification")
+                structural = structural if isinstance(structural, dict) else {}
+                actual_redline_author = _clean_optional_str(report.get("revision_author"))
+                identity_ok = bool(
+                    expected_redline_author
+                    and not apply_comment_plan.is_forbidden_author_name(expected_redline_author)
+                    and actual_redline_author == expected_redline_author
+                    and not apply_comment_plan.is_forbidden_author_name(actual_redline_author)
+                    and structural.get("revision_identity_ok") is True
+                )
+                if not identity_ok:
+                    all_redline_id_ok = False
+                    redline_id_details.append(
+                        f"{report_path.name}: expected={expected_redline_author!r}, actual={actual_redline_author!r}"
+                    )
+                disk_ok, disk_errors = _verify_markup_disk_binding(
+                    report, report_path, base, sources, declared, "revision", expected_redline_author
+                )
+                ok = all(
+                    (
+                        report.get("ok") is True,
+                        report.get("source_file_unchanged") is True,
+                        int(report.get("applied_count") or report.get("applied_edit_count") or 0) > 0,
+                        int(report.get("failed_rows", 0)) == 0,
+                        structural.get("before_text_matches_source") is True,
+                        identity_ok,
+                        disk_ok,
+                    )
+                )
+                if not ok:
+                    all_redline_ok = False
+                    redline_details.extend(disk_errors or [f"{report_path.name}: integrity check failed"])
+                all_artifacts.append(report_path)
+                machine_reports.add(report_path)
+            except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                all_redline_id_ok = False
+                all_redline_ok = False
+                redline_details.append(f"{report_path.name}: invalid redline report ({exc})")
+        checks.append(
+            machine_check(
+                "native_redline_identity",
+                all_redline_id_ok,
+                f"Word revisions use confirmed display name {expected_redline_author!r}"
+                if all_redline_id_ok
+                else "Word revision identity mismatch: " + "; ".join(redline_id_details or redline_details),
+                ", ".join(str(p) for p in redline_reports),
+            )
+        )
+        checks.append(
+            machine_check(
+                "native_redlines",
+                all_redline_ok,
+                f"native Track Changes passed source, before-text, and disk integrity checks ({len(redline_reports)} report(s))"
+                if all_redline_ok
+                else "native Track Changes integrity failed: " + "; ".join(redline_details or redline_id_details),
+                ", ".join(str(p) for p in redline_reports),
+            )
+        )
+
+    if not isinstance(extra, list) or not all(isinstance(p, str) and p.strip() for p in extra):
         checks.append(machine_check("deliverables", False, "artifacts.deliverables must be a list"))
     else:
         extra_paths = [resolve_path(base, value) for value in extra]
@@ -278,10 +524,9 @@ def validate_artifacts(
                 else "missing, empty, or undeclared final deliverables: " + ", ".join(path.name for path in missing),
             )
         )
-        deliverables.extend(path for path in extra_paths if path.is_file())
+        all_artifacts.extend(path for path in extra_paths if path.is_file())
 
-    source_hashes = {sha256_file(path) for path in sources if path.is_file()}
-    output_overwrites_source = any(path.is_file() and sha256_file(path) in source_hashes for path in deliverables)
+    output_overwrites_source = any(path.is_file() and sha256_file(path) in source_hashes for path in all_artifacts)
     checks.append(
         machine_check(
             "source_output_separation",
@@ -291,25 +536,77 @@ def validate_artifacts(
             else "a declared deliverable is identical to a source file",
         )
     )
-    return list(dict.fromkeys(deliverables))
+    return list(dict.fromkeys(all_artifacts)), machine_reports
+
+
+def _extract_docx_scan_payload(path: Path) -> tuple[str, set[str]]:
+    chunks: list[str] = []
+    authors: set[str] = set()
+    author_attr = f"{{{W_NS}}}author"
+    def walk(elem, mode, out):
+        tag = elem.tag.rsplit("}", 1)[-1]
+        if ((mode == "final" and tag in {"del", "moveFrom"})
+                or (mode == "original" and tag in {"ins", "moveTo"})):
+            return
+        if tag in {"t", "delText", "instrText", "delInstrText"}:
+            out.append(elem.text or "")
+        elif tag in {"tab", "br", "cr"}:
+            out.append("\t" if tag == "tab" else "\n")
+        else:
+            for child in elem:
+                walk(child, mode, out)
+            if tag in {"p", "tc"}:
+                out.append("\n")
+
+    with zipfile.ZipFile(path) as archive:
+        if "word/document.xml" not in archive.namelist() or archive.testzip():
+            raise ValueError("invalid Word archive")
+        for name in archive.namelist():
+            if not (name.startswith("word/") and name.endswith(".xml")):
+                continue
+            root = ET.fromstring(archive.read(name))
+            for elem in root.iter():
+                if author := elem.get(author_attr):
+                    authors.add(author.strip())
+            for mode in ("markup", "final", "original"):
+                out = []
+                walk(root, mode, out)
+                chunks.append("".join(out))
+    return "\n".join([*chunks, *authors]), authors
 
 
 def scan_deliverables(
     deliverables: list[Path],
+    machine_reports: set[Path],
     forbidden_terms: list[str],
     checks: list[dict[str, object]],
 ) -> None:
     findings: list[str] = []
     for path in deliverables:
-        if path.suffix.lower() not in {".md", ".txt", ".csv", ".json"}:
+        suffix = path.suffix.lower()
+        if suffix == ".docx":
+            try:
+                text, authors = _extract_docx_scan_payload(path)
+            except (OSError, ValueError, RuntimeError, ET.ParseError, zipfile.BadZipFile) as exc:
+                findings.append(f"{path.name}: cannot inspect Word content ({exc})")
+                continue
+            for author in sorted(authors):
+                normalized = re.sub(r"\s+", " ", author).strip().casefold()
+                if normalized in FORBIDDEN_TOOL_AUTHOR_NAMES:
+                    findings.append(f"{path.name}: tool author display name {author!r} in Word markup")
+            check_local_path = True
+        elif suffix in {".md", ".txt", ".csv", ".json"}:
+            try:
+                text = path.read_text(encoding="utf-8-sig")
+            except (OSError, UnicodeError):
+                continue
+            check_local_path = path not in machine_reports
+        else:
             continue
-        try:
-            text = path.read_text(encoding="utf-8-sig")
-        except (OSError, UnicodeError):
-            continue
-        if ABSOLUTE_USER_PATH.search(text):
+
+        if check_local_path and ABSOLUTE_USER_PATH.search(text):
             findings.append(f"{path.name}: absolute local path")
-        if INTERNAL_SOURCE_NAME.search(text):
+        if INTERNAL_SOURCE_NAME.search(text) or BENCHMARK_ATTRIBUTION_RE.search(text):
             findings.append(f"{path.name}: named internal benchmark source")
         if PRIVATE_TREE_NAME.search(text):
             findings.append(f"{path.name}: private source-tree reference")
@@ -348,8 +645,8 @@ def validate_judgment_gates(config: dict[str, object]) -> tuple[list[dict[str, o
             )
             continue
         status = str(gate.get("status", ""))
-        reviewer = str(gate.get("reviewer", "")).strip()
-        evidence = str(gate.get("evidence", "")).strip()
+        reviewer = _clean_optional_str(gate.get("reviewer"))
+        evidence = _clean_optional_str(gate.get("evidence"))
         valid = status in JUDGMENT_GATE_STATUSES and bool(reviewer) and bool(evidence) and status != "blocked"
         if status == "passed_with_limitations":
             has_limitations = True
@@ -377,15 +674,22 @@ def evaluate(config: dict[str, object], config_path: Path) -> dict[str, object]:
             "checks": [],
         }
     base = config_path.resolve().parent
-    _, sources = validate_checkpoint(config, base, checks)
-    deliverables = validate_artifacts(config, base, sources, checks)
+    checkpoint_state, sources = validate_checkpoint(config, base, checks)
+    deliverables, machine_reports = validate_artifacts(config, base, sources, checks)
     forbidden_terms = config.get("forbidden_terms", [])
     if not isinstance(forbidden_terms, list) or not all(isinstance(term, str) for term in forbidden_terms):
         checks.append(machine_check("forbidden_terms", False, "forbidden_terms must be a list of strings"))
         forbidden_terms = []
-    scan_deliverables(deliverables, forbidden_terms, checks)
+    scan_deliverables(deliverables, machine_reports, forbidden_terms, checks)
     judgment_checks, judgment_limitations = validate_judgment_gates(config)
     checks.extend(judgment_checks)
+
+    checkpoint_limited = False
+    if isinstance(checkpoint_state, dict):
+        checkpoint_limited = any(
+            isinstance(record, dict) and record.get("status") == "completed_with_limitations"
+            for record in (checkpoint_state.get("stages") or {}).values()
+        )
 
     limitations = config.get("limitations", [])
     limitation_errors: list[str] = []
@@ -397,11 +701,30 @@ def evaluate(config: dict[str, object], config_path: Path) -> dict[str, object]:
             if not isinstance(limitation, dict):
                 limitation_errors.append(f"limitation {index} must be an object")
                 continue
-            if not str(limitation.get("code", "")).strip() or not str(limitation.get("description", "")).strip():
+            code = _clean_optional_str(limitation.get("code"))
+            desc = _clean_optional_str(limitation.get("description"))
+            if not code or not desc:
                 limitation_errors.append(f"limitation {index} requires code and description")
             if limitation.get("disclosed") is not True:
                 limitation_errors.append(f"limitation {index} is not marked disclosed")
+            disclosed_in = limitation.get("disclosed_in")
+            if disclosed_in is not None:
+                target = resolve_path(base, disclosed_in)
+                if not target.is_file():
+                    limitation_errors.append(f"limitation {index} disclosed_in file missing: {target.name}")
+                else:
+                    try:
+                        target_text = target.read_text(encoding="utf-8-sig")
+                        if code not in target_text and desc not in target_text:
+                            limitation_errors.append(
+                                f"limitation {index} ({code}) not found in {target.name}"
+                            )
+                    except (OSError, UnicodeError):
+                        limitation_errors.append(f"limitation {index} disclosed_in unreadable: {target.name}")
             disclosed_limitations = True
+        if (judgment_limitations or checkpoint_limited) and not disclosed_limitations:
+            limitation_errors.append("checkpoint or judgment gates report limitations, but limitations list is empty")
+
     checks.append(
         machine_check(
             "limitations",
@@ -413,17 +736,6 @@ def evaluate(config: dict[str, object], config_path: Path) -> dict[str, object]:
     )
 
     failed = [check for check in checks if not check.get("ok")]
-    checkpoint_limited = False
-    checkpoint_value = config.get("checkpoint")
-    if checkpoint_value:
-        try:
-            state = review_checkpoint.load_state(resolve_path(base, checkpoint_value))
-            checkpoint_limited = any(
-                isinstance(record, dict) and record.get("status") == "completed_with_limitations"
-                for record in (state.get("stages") or {}).values()
-            )
-        except (OSError, ValueError):
-            pass
     has_limitations = judgment_limitations or disclosed_limitations or checkpoint_limited
     status = "blocked" if failed else ("passed_with_limitations" if has_limitations else "passed")
     return {

@@ -12,7 +12,12 @@ from pathlib import Path
 
 
 DATA = Path(__file__).resolve().parents[1] / "references" / "benchmark-data.json"
-PERCENTAGE = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)%")
+PERCENTAGE_TOKEN_RE = re.compile(
+    r"(?P<range>(?<![\d.])\d{1,3}%-\d{1,3}%)"
+    r"|(?P<mod>(?:\b(?:about|nearly|over|under|around|less\s+than|more\s+than)\s+|c\.\s*))?"
+    r"(?<![\d.])(?P<num>\d{1,3}(?:\.\d+)?)%(?P<suffix>\s+(?:fully\s+paid|of\s+transferred))?",
+    re.IGNORECASE,
+)
 
 
 def load_data(path: Path = DATA) -> dict:
@@ -22,21 +27,34 @@ def load_data(path: Path = DATA) -> dict:
     return data
 
 
+def _term_matches_labels(term: str, labels_lower: list[str], haystack: str) -> tuple[bool, int]:
+    if term in labels_lower:
+        return True, 50
+    if term in haystack:
+        return True, 20
+    reverse_hits = [label for label in labels_lower if len(label) >= 2 and label in term]
+    if reverse_hits:
+        best_len = max(len(label) for label in reverse_hits)
+        return True, 10 + min(best_len, 15)
+    return False, 0
+
+
 def rank_matches(items: list[dict], query: str, all_terms: bool = False, exact: bool = False) -> list[dict]:
     normalized = query.strip().lower()
     terms = [term for term in normalized.split() if term]
     scored: list[tuple[int, str, dict]] = []
     for item in items:
         labels = [str(item.get("id", "")), *(str(alias) for alias in item.get("aliases", []))]
-        labels_lower = [label.lower() for label in labels]
+        labels_lower = [label.lower() for label in labels if label]
         haystack = " ".join(labels_lower)
         if exact:
             matched = normalized in labels_lower
             score = 1000 if matched else 0
         else:
-            hits = sum(term in haystack for term in terms)
+            term_results = [_term_matches_labels(term, labels_lower, haystack) for term in terms]
+            hits = sum(1 for ok, _ in term_results if ok)
             matched = bool(terms) and (hits == len(terms) if all_terms else hits > 0)
-            score = hits * 10
+            score = sum(pts for _, pts in term_results)
             if normalized in labels_lower:
                 score += 500
             elif normalized and normalized in haystack:
@@ -48,16 +66,25 @@ def rank_matches(items: list[dict], query: str, all_terms: bool = False, exact: 
 
 
 def approximate_percentages(text: str) -> str:
-    """Round user-facing percentages while retaining exact source data internally."""
+    """Round user-facing percentages idempotently while preserving modifiers and ranges."""
 
     def replace(match: re.Match[str]) -> str:
-        value = Decimal(match.group(1))
+        if match.group("range"):
+            return match.group("range")
+        mod = match.group("mod") or ""
+        num_str = match.group("num")
+        suffix = match.group("suffix") or ""
+        value = Decimal(num_str)
+        if suffix and value == Decimal("100"):
+            return match.group(0)
         if Decimal("0") < value < Decimal("1"):
-            return "less than 1%"
+            return f"less than 1%{suffix}"
         rounded = value.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
-        return f"about {rounded}%"
+        if mod:
+            return f"{mod}{rounded}%{suffix}"
+        return f"about {rounded}%{suffix}"
 
-    return PERCENTAGE.sub(replace, text)
+    return PERCENTAGE_TOKEN_RE.sub(replace, text)
 
 
 def public_match(item: dict) -> dict:
@@ -78,7 +105,6 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--all-terms", action="store_true", help="Require every query term to match an ID or alias.")
     ap.add_argument("--exact", action="store_true", help="Match an exact benchmark ID or alias.")
-    ap.add_argument("--internal", action="store_true", help="Include internal provenance for source verification.")
     args = ap.parse_args()
 
     try:
@@ -89,7 +115,7 @@ def main() -> int:
 
     query = " ".join(args.query)
     matches = rank_matches(data["benchmarks"], query, args.all_terms, args.exact)
-    display_matches = matches if args.internal else [public_match(item) for item in matches]
+    display_matches = [public_match(item) for item in matches]
     payload = {
         "benchmark_period": data.get("benchmark_period"),
         "last_verified": data.get("last_verified"),
@@ -98,8 +124,6 @@ def main() -> int:
         "default_method": data.get("default_method"),
         "matches": display_matches,
     }
-    if args.internal:
-        payload["source_registry"] = data.get("source_registry")
 
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -113,10 +137,6 @@ def main() -> int:
 
     print(f"Benchmark period: {data.get('benchmark_period', 'not specified')}")
     print(f"Method: {data.get('default_method', 'not specified')}\n")
-    if args.internal:
-        source_ids = sorted({citation.get("source_id") for item in matches for citation in item.get("citations", [])})
-        print(f"Internal source IDs: {', '.join(source_ids) or 'not specified'}")
-        print(f"Verified: {data.get('last_verified', 'not specified')}\n")
     for item in display_matches:
         print(f"## {item['id']}")
         print(f"Benchmark: {item['benchmark']}")

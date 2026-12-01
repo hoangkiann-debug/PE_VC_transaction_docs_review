@@ -19,6 +19,14 @@ LEGAL_HINTS = re.compile(
     re.I,
 )
 BANNED_SOURCE = re.compile(r"(?!)")
+BANNED_MARKET_SOURCE = re.compile(r"(?!)")
+BENCHMARK_ATTRIBUTION_RE = re.compile(
+    r"(?:根据|引自|源自|援引|参照|据)[^。\n；;，,]{0,30}(?:律所|律师事务所|项目数据分析报告|年度报告|白皮书|蓝皮书)"
+    r"|(?:律所|律师事务所)[^。\n；;，,]{0,20}(?:VC/?PE|私募|年度|项目数据)[^。\n；;，,]{0,20}(?:报告|统计)"
+    r"|\baccording to [^.\n;,]{0,40}(?:law firm|annual deal|vc/?pe project data)[^.\n;,]{0,30}(?:report|survey|study)\b"
+    r"|\bbenchmark-data\.json\b|\bsource_registry\b|\baudit_benchmark_provenance\b",
+    re.I,
+)
 DELETE_INSTRUCTION = re.compile(r"^(?:删除|删去|delete\b|remove\b)", re.I)
 
 BASE_REQUIRED = ["issue", "position", "market", "risk", "proposed", "fallback"]
@@ -76,7 +84,12 @@ def main() -> int:
     seen_ids: set[str] = set()
     for index, row in enumerate(rows, start=1):
         joined = " ".join(str(value or "") for key, value in row.items() if key is not None)
-        if BANNED_SOURCE.search(joined):
+        market_text = value_for(row, "market")
+        if (
+            BANNED_MARKET_SOURCE.search(market_text)
+            or BANNED_SOURCE.search(joined)
+            or BENCHMARK_ATTRIBUTION_RE.search(joined)
+        ):
             errors.append(f"row {index}: user-facing output names a banned benchmark source")
         if not has_location(row):
             errors.append(f"row {index}: missing file/clause location")

@@ -1,4 +1,4 @@
-# [Gardner's Vault] PE/VC私募投融资 - 交易文件审阅
+# [Gardner's Vault] PE/VC私募交易文件审阅
 
 [中文](#中文介绍) | [English](#english-introduction)
 
@@ -30,7 +30,7 @@
 - 追踪对方红线稿，识别新增、遗留、重开和已解决的问题；
 - 检查定义、金额、股权、权利安排和争议解决的跨文件冲突；
 - 对核心条款提示历史市场方向、不同方案的大致采用比例和谈判空间；
-- 输出问题清单、完整修改条款、Word原生批注和 Major Issue List；
+- 输出问题清单、完整修改条款、Word原生批注、Word原生修订痕迹（用户明确要求时）和 Major Issue List；
 - Word批注或修订稿会先确认作者显示名称，不会默认显示为 Codex 或其他工具名称。
 
 ### 个性化使用
@@ -51,7 +51,7 @@ Gardner's Vault 将根据重要法律规则、市场实践及平台兼容性的�
 
 将仓库中的 `skill/pe-vc-transaction-docs-review` 目录复制或链接到 Codex 的 Skills 目录，然后调用 `$pe-vc-transaction-docs-review`。
 
-GitHub Release 同时提供 Codex 标准包和 SkillHub/WorkBuddy 扩展元数据包，请按文件名选择对应版本。需要启用Word原生批注、模拟文档评测等可选能力时，安装 `requirements-optional.txt` 中列明的组件。
+GitHub Release 同时提供 Codex 标准包和 SkillHub/WorkBuddy 扩展元数据包，请按文件名选择对应版本。需要启用Word原生批注与修订痕迹、PDF文本提取等可选能力时，安装 `requirements-optional.txt` 中列明的组件。
 
 ### 质量控制
 
@@ -108,7 +108,7 @@ Official versions are identified by this repository's GitHub Releases and the [S
 - Tracks counterparty redlines and distinguishes new, outstanding, reopened, and resolved issues;
 - Checks cross-document conflicts involving definitions, amounts, capitalization, rights, and dispute-resolution arrangements;
 - Provides historical market direction, approximate adoption ranges, and negotiation space for key provisions;
-- Produces issue lists, complete revised wording, native Word comments, and a Major Issue List; and
+- Produces issue lists, complete revised wording, native Word comments, native Word Track Changes (when expressly requested), and a Major Issue List; and
 - Confirms the requested author display name before creating Word comments or tracked revisions, instead of defaulting to Codex or another tool name.
 
 ### Customization
@@ -129,7 +129,7 @@ Install directly from [SkillHub](https://skillhub.cn/skills/pe-vc-transaction-do
 
 Copy or link `skill/pe-vc-transaction-docs-review` into the Codex Skills directory, then invoke `$pe-vc-transaction-docs-review`.
 
-GitHub Releases provide both a standard Codex package and a SkillHub/WorkBuddy package with extended metadata. Install the components listed in `requirements-optional.txt` only when optional features such as native Word comments or simulated-document evaluations are needed.
+GitHub Releases provide both a standard Codex package and a SkillHub/WorkBuddy package with extended metadata. Install the components listed in `requirements-optional.txt` only when optional features such as native Word comments, native Word Track Changes, or local PDF fallback extraction are needed.
 
 ### Quality Controls
 

@@ -13,6 +13,13 @@ from review_schema import MAJOR_KEYS, canonical_major_row, statuses_in_text, val
 
 
 BANNED_SOURCE = re.compile(r"(?!)")
+BENCHMARK_ATTRIBUTION_RE = re.compile(
+    r"(?:根据|引自|源自|援引|参照|据)[^。\n；;，,]{0,30}(?:律所|律师事务所|项目数据分析报告|年度报告|白皮书|蓝皮书)"
+    r"|(?:律所|律师事务所)[^。\n；;，,]{0,20}(?:VC/?PE|私募|年度|项目数据)[^。\n；;，,]{0,20}(?:报告|统计)"
+    r"|\baccording to [^.\n;,]{0,40}(?:law firm|annual deal|vc/?pe project data)[^.\n;,]{0,30}(?:report|survey|study)\b"
+    r"|\bbenchmark-data\.json\b|\bsource_registry\b|\baudit_benchmark_provenance\b",
+    re.I,
+)
 
 
 def main() -> int:
@@ -52,7 +59,7 @@ def main() -> int:
     for index, raw in enumerate(raw_rows, start=1):
         row = canonical_major_row(raw)
         joined = " ".join(str(value or "") for key, value in raw.items() if key is not None)
-        if BANNED_SOURCE.search(joined):
+        if BANNED_SOURCE.search(joined) or BENCHMARK_ATTRIBUTION_RE.search(joined):
             errors.append(f"row {index}: user-facing output names a banned benchmark source")
         for key in MAJOR_KEYS:
             if not row[key]:

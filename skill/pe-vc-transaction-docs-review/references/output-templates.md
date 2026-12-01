@@ -15,6 +15,7 @@ requested result to the following template and check automatically:
 | “审一下” / full review | All material issues, proposed wording and negotiation context | `Full Report` below + `assets/issue-log-template-zh.csv` or English equivalent | `scripts/validate_issue_log.py` |
 | “列出重大问题” | Decision-level negotiation points only | `Major Issue List` below + `assets/major-issue-list-template-zh.csv` or English equivalent | `scripts/make_major_issue_list.py` + `scripts/validate_major_issue_list.py` |
 | “加批注” | A separate Word copy with comments under the user-confirmed display name; visible text unchanged | `Comment Text` below + `assets/comment-plan-template-zh.csv` or English equivalent | `scripts/make_comment_plan.py` + `scripts/apply_comment_plan.py --author` |
+| “出修订稿 / 红线稿” (when expressly requested) | A separate Word copy with native Track Changes (`<w:del>`/`<w:ins>`) under the user-confirmed display name | Redline plan CSV/JSON (`File,Location,Target Text,Replacement Text`) | `scripts/apply_redline_plan.py apply --author` |
 | “审本轮红线稿” | Accepted, rejected, reopened and new issues compared with the prior round | `Counterparty Markup Review` below | `scripts/compare_contract_versions.py` + `scripts/update_major_issue_list.py` |
 
 If the user says only “审一下”, default to the first row and recommend a Major
@@ -24,7 +25,14 @@ CSV or script.
 When native Word comments or tracked revisions are requested, confirm the author
 display name before generating the Word file. A missing name may defer native
 Word generation, but it does not prevent completion of the substantive review
-or comment plan.
+or comment plan. Do not claim that an undelivered Word file is complete.
+
+For a native Word deliverable, enable the matching native requirement, name the
+confirmed author and apply report, and list the actual DOCX in `artifacts.deliverables`.
+The gate reopens that file against the declared source. For redlines, use unique,
+non-overlapping anchors in the input. If an anchor crosses existing revisions or
+unsupported markup, report it as unresolved rather than flattening the paragraph.
+Rollback uses the unchanged redlined file and its apply report to reject this batch only.
 
 ## Full Report
 

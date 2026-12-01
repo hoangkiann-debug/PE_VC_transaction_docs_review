@@ -14,19 +14,53 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
-
-from lxml import etree
+from typing import TYPE_CHECKING
 
 import contract_clause_model
 from review_schema import comment_value_for
 
+if TYPE_CHECKING:
+    from lxml import etree
+
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 PKG_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
 CONTENT_TYPE_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
 COMMENTS_REL_TYPE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments"
 COMMENTS_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"
-NS = {"w": W_NS, "pr": PKG_REL_NS, "ct": CONTENT_TYPE_NS}
+NS = {"w": W_NS, "mc": MC_NS, "pr": PKG_REL_NS, "ct": CONTENT_TYPE_NS}
+FORBIDDEN_AUTHOR_NAMES = {
+    "codex",
+    "ai",
+    "agent",
+    "reviewer",
+    "workbuddy",
+    "claude",
+    "assistant",
+    "chatgpt",
+    "openai",
+    "llm",
+    "bot",
+    "system",
+    "none",
+    "null",
+}
+PARAGRAPH_LOCATION_RE = re.compile(r"(?:paragraph\s*(\d+)|第\s*(\d+)\s*段)", re.I)
+DECIMAL_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+){0,5})(?![A-Za-z0-9.])")
+ZH_NUM_TOKEN_RE = re.compile(r"第\s*([零〇一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟]+)\s*[条款项章节]")
+
+
+def _require_lxml():
+    try:
+        from lxml import etree
+    except ImportError as exc:
+        raise RuntimeError(
+            f"RUNTIME-001: lxml is required for native Word comment operations ({exc}); "
+            "produce a comment plan CSV or install requirements-optional.txt"
+        ) from exc
+    return etree
 
 
 def w(tag: str) -> str:
@@ -38,6 +72,7 @@ def q(namespace: str, tag: str) -> str:
 
 
 def xml_bytes(root: etree._Element) -> bytes:
+    etree = _require_lxml()
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone="yes")
 
 
@@ -49,12 +84,37 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _local_tag(element: etree._Element) -> str:
+    return element.tag.rsplit("}", 1)[-1] if isinstance(element.tag, str) else ""
+
+
+def _visible_node_text(element: etree._Element) -> str:
+    tag = _local_tag(element)
+    if tag in {"del", "moveFrom", "txbxContent", "Fallback"}:
+        return ""
+    if tag == "t":
+        return element.text or ""
+    if tag == "tab":
+        return "\t"
+    if tag in {"br", "cr"}:
+        return "\n"
+    return "".join(_visible_node_text(child) for child in element)
+
+
+def main_story_paragraphs(document_root: etree._Element) -> list[etree._Element]:
+    return [
+        paragraph
+        for paragraph in document_root.xpath(".//w:p", namespaces=NS)
+        if not paragraph.xpath("ancestor::w:txbxContent | ancestor::mc:Fallback", namespaces=NS)
+    ]
+
+
 def paragraph_text(paragraph: etree._Element) -> str:
-    return "".join(paragraph.xpath(".//w:t/text()", namespaces=NS))
+    return _visible_node_text(paragraph)
 
 
 def visible_text_hash(document_root: etree._Element) -> str:
-    text = "\n".join(paragraph_text(paragraph) for paragraph in document_root.xpath(".//w:p", namespaces=NS))
+    text = "\n".join(paragraph_text(paragraph) for paragraph in main_story_paragraphs(document_root))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -63,21 +123,38 @@ def normalize_match_text(value: str) -> str:
 
 
 def derive_initials(author: str) -> str:
-    latin_tokens = re.findall(r"[A-Za-z0-9]+", author)
-    if latin_tokens:
-        return "".join(token[0] for token in latin_tokens[:4]).upper()
     cjk = re.findall(r"[\u3400-\u9fff]", author)
+    latin_tokens = re.findall(r"[A-Za-z]+", author)
+    if cjk and not latin_tokens:
+        return "".join(cjk[:2])
+    if latin_tokens and not cjk:
+        return "".join(token[0] for token in latin_tokens[:4]).upper()
     if cjk:
         return "".join(cjk[:2])
+    digits = re.findall(r"[A-Za-z0-9]+", author)
+    if digits:
+        return "".join(token[0] for token in digits[:4]).upper()
     compact = re.sub(r"\s+", "", author)
     return compact[:2]
 
 
+def is_forbidden_author_name(author: str | None) -> bool:
+    normalized = re.sub(r"\s+", " ", str(author or "")).strip().casefold()
+    return normalized in FORBIDDEN_AUTHOR_NAMES
+
+
 def normalize_comment_identity(author: str | None, initials: str | None) -> tuple[str, str] | None:
-    normalized_author = re.sub(r"\s+", " ", author or "").strip()
-    if not normalized_author or any(ord(character) < 32 for character in normalized_author):
+    if author is None:
         return None
-    normalized_initials = re.sub(r"\s+", "", initials or "").strip() or derive_initials(normalized_author)
+    normalized_author = re.sub(r"\s+", " ", author).strip()
+    if (
+        not normalized_author
+        or is_forbidden_author_name(normalized_author)
+        or any(ord(character) < 32 for character in normalized_author)
+    ):
+        return None
+    raw_initials = "" if initials is None else initials
+    normalized_initials = re.sub(r"\s+", "", raw_initials).strip() or derive_initials(normalized_author)
     if not normalized_initials or any(ord(character) < 32 for character in normalized_initials):
         return None
     return normalized_author, normalized_initials
@@ -92,6 +169,7 @@ def read_plan(path: Path) -> tuple[list[str], list[dict[str, str]]]:
 
 
 def ensure_content_type(root: etree._Element) -> bool:
+    etree = _require_lxml()
     existing = root.xpath("//ct:Override[@PartName='/word/comments.xml']", namespaces=NS)
     if existing:
         return True
@@ -102,6 +180,7 @@ def ensure_content_type(root: etree._Element) -> bool:
 
 
 def ensure_relationship(root: etree._Element) -> bool:
+    etree = _require_lxml()
     for relationship in root.xpath("//pr:Relationship", namespaces=NS):
         if relationship.get("Type") == COMMENTS_REL_TYPE and relationship.get("Target") == "comments.xml":
             return True
@@ -118,6 +197,7 @@ def ensure_relationship(root: etree._Element) -> bool:
 
 
 def comments_root(existing: bytes | None) -> etree._Element:
+    etree = _require_lxml()
     if existing:
         return etree.fromstring(existing)
     return etree.Element(w("comments"), nsmap={"w": W_NS})
@@ -134,6 +214,7 @@ def next_comment_id(root: etree._Element, document_root: etree._Element) -> int:
 
 
 def append_comment(root: etree._Element, comment_id: int, text: str, author: str, initials: str) -> None:
+    etree = _require_lxml()
     comment = etree.SubElement(root, w("comment"))
     comment.set(w("id"), str(comment_id))
     comment.set(w("author"), author)
@@ -142,15 +223,18 @@ def append_comment(root: etree._Element, comment_id: int, text: str, author: str
     paragraph = etree.SubElement(comment, w("p"))
     run = etree.SubElement(paragraph, w("r"))
     text_element = etree.SubElement(run, w("t"))
+    text_element.set(XML_SPACE, "preserve")
     parts = text.splitlines() or [text]
     text_element.text = parts[0]
     for part in parts[1:]:
         etree.SubElement(run, w("br"))
         element = etree.SubElement(run, w("t"))
+        element.set(XML_SPACE, "preserve")
         element.text = part
 
 
 def anchor_paragraph(paragraph: etree._Element, comment_id: int) -> None:
+    etree = _require_lxml()
     start = etree.Element(w("commentRangeStart"))
     start.set(w("id"), str(comment_id))
     insert_at = 1 if len(paragraph) and paragraph[0].tag == w("pPr") else 0
@@ -171,25 +255,54 @@ def clause_ranges(paragraphs: list[etree._Element]) -> list[dict[str, object]]:
     return contract_clause_model.build_clauses(records)
 
 
+def _location_tokens(location: str) -> set[str]:
+    cleaned = PARAGRAPH_LOCATION_RE.sub(" ", location)
+    tokens: set[str] = set()
+    for num in DECIMAL_TOKEN_RE.findall(cleaned):
+        tokens.add(num)
+    for raw_zh in ZH_NUM_TOKEN_RE.findall(cleaned):
+        parsed = contract_clause_model.chinese_number(raw_zh)
+        if parsed is not None:
+            tokens.add(str(parsed))
+    return tokens
+
+
+def _clause_number_token(clause: dict[str, object]) -> str | None:
+    norm = str(clause.get("normalized_label", ""))
+    if norm.startswith(("article:", "clause:")):
+        return norm.split(":", 1)[1]
+    return None
+
+
 def location_score(location: str, paragraph_index: int, clauses: list[dict[str, object]]) -> int:
     if not location:
         return 0
-    compact_location = contract_clause_model.compact_text(location)
     score = 0
-    paragraph_match = re.search(r"(?:paragraph|第)\s*(\d+)\s*(?:段)?", location, re.I)
-    if paragraph_match and int(paragraph_match.group(1)) == paragraph_index:
-        score += 5
+    paragraph_match = PARAGRAPH_LOCATION_RE.search(location)
+    if paragraph_match:
+        target_para = int(paragraph_match.group(1) or paragraph_match.group(2))
+        if target_para == paragraph_index:
+            score += 6
+    target_tokens = _location_tokens(location)
+    location_lower = re.sub(r"\s+", " ", location.strip().lower())
     for clause in clauses:
         start = int(clause.get("paragraph_start") or 0)
         end = int(clause.get("paragraph_end") or start)
         if not start <= paragraph_index <= end:
             continue
-        label = contract_clause_model.compact_text(clause.get("label", ""))
-        normalized_label = contract_clause_model.compact_text(clause.get("normalized_label", ""))
-        if label and label in compact_location:
-            score += 4
-        if normalized_label and normalized_label in compact_location:
+        if str(clause.get("kind")) == "paragraph_fallback":
+            continue
+        clause_token = _clause_number_token(clause)
+        if clause_token and clause_token in target_tokens:
+            score += 5
+        elif clause_token and any(token.startswith(f"{clause_token}.") for token in target_tokens):
             score += 2
+        label_lower = str(clause.get("label", "")).strip().lower()
+        if label_lower and not label_lower.isdigit() and re.search(
+            rf"(?<![0-9a-z.]){re.escape(label_lower)}(?![0-9a-z.])",
+            location_lower,
+        ):
+            score += 3
     return score
 
 
@@ -220,6 +333,7 @@ def structural_verification(
     expected_author: str,
     expected_initials: str,
 ) -> dict[str, object]:
+    etree = _require_lxml()
     with zipfile.ZipFile(path) as archive:
         bad_member = archive.testzip()
         names = set(archive.namelist())
@@ -342,6 +456,7 @@ def apply_comments(
     if not headers or not rows:
         report["errors"] = ["comment plan must contain a header and at least one row"]
         return report
+    etree = _require_lxml()
     with zipfile.ZipFile(source, "r") as archive:
         names = set(archive.namelist())
         required = {"word/document.xml", "[Content_Types].xml"}
@@ -349,7 +464,7 @@ def apply_comments(
             report["errors"] = [f"invalid DOCX; missing {sorted(required - names)}"]
             return report
         document_root = etree.fromstring(archive.read("word/document.xml"))
-        paragraphs = document_root.xpath(".//w:p", namespaces=NS)
+        paragraphs = main_story_paragraphs(document_root)
         clauses = clause_ranges(paragraphs)
         source_visible_hash = visible_text_hash(document_root)
         comments_existed = "word/comments.xml" in names
@@ -489,6 +604,7 @@ def remove_elements_by_ids(root: etree._Element, ids: set[str]) -> None:
 
 
 def rollback_comments(reviewed: Path, report_path: Path, output: Path) -> dict[str, object]:
+    etree = _require_lxml()
     report = json.loads(report_path.read_text(encoding="utf-8"))
     ids = {str(value) for value in report.get("added_comment_ids", [])}
     result: dict[str, object] = {"reviewed": str(reviewed), "output": str(output), "removed_comment_ids": sorted(ids)}
@@ -601,7 +717,7 @@ def main() -> int:
         else:
             result = rollback_comments(args.reviewed.expanduser(), args.report.expanduser(), args.output.expanduser())
             write_report(args.result, result)
-    except (OSError, csv.Error, zipfile.BadZipFile, etree.XMLSyntaxError, json.JSONDecodeError) as exc:
+    except Exception as exc:
         print(f"Comment operation failed: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))

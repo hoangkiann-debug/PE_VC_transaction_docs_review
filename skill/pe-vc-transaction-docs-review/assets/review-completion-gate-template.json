@@ -10,13 +10,18 @@
     "major_issue_list": true,
     "package_matrix": true,
     "native_comments": false,
-    "native_comment_author": null
+    "native_comment_author": null,
+    "native_redlines": false,
+    "native_redline_author": null
   },
   "artifacts": {
     "issue_log": "output/issue-log.csv",
     "major_issue_list": "output/major-issue-list.csv",
     "package_matrix": "output/package-matrix.json",
     "comment_apply_report": null,
+    "comment_apply_reports": null,
+    "redline_apply_report": null,
+    "redline_apply_reports": null,
     "deliverables": [
       "output/summary.md"
     ]

@@ -124,13 +124,16 @@ def invalidate_after_source_change(state: dict[str, object]) -> None:
     }
 
 
+TERMINAL_STATUSES = {"completed", "completed_with_limitations", "not_applicable"}
+
+
 def next_stage(state: dict[str, object]) -> str | None:
     stages = state.get("stages", {})
     if not isinstance(stages, dict):
         return STAGES[0]
     for stage in STAGES:
         record = stages.get(stage)
-        if not isinstance(record, dict) or record.get("status") != "completed":
+        if not isinstance(record, dict) or record.get("status") not in TERMINAL_STATUSES:
             return stage
     return None
 
@@ -148,42 +151,50 @@ def print_summary(state: dict[str, object]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--quiet", action="store_true", help="Suppress JSON state summary on stdout")
     sub = parser.add_subparsers(dest="command", required=True)
 
     init = sub.add_parser("init")
     init.add_argument("output", type=Path)
     init.add_argument("--matter-id", required=True)
     init.add_argument("--source", type=Path, nargs="*", default=[])
+    init.add_argument("--quiet", action="store_true")
 
     for name in ("status", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
         command.add_argument("--source", type=Path, nargs="*", default=None)
+        command.add_argument("--quiet", action="store_true")
 
     complete = sub.add_parser("complete")
     complete.add_argument("state", type=Path)
-    complete.add_argument("stage", choices=STAGES)
+    complete.add_argument("stages", nargs="+", choices=STAGES, metavar="stage")
     complete.add_argument("--artifact", action="append", default=[])
     complete.add_argument("--limitation")
+    complete.add_argument("--quiet", action="store_true")
 
     skip = sub.add_parser("skip")
     skip.add_argument("state", type=Path)
-    skip.add_argument("stage", choices=STAGES)
+    skip.add_argument("stages", nargs="+", choices=STAGES, metavar="stage")
     skip.add_argument("--reason", required=True)
+    skip.add_argument("--quiet", action="store_true")
 
     autosave = sub.add_parser("autosave")
     autosave.add_argument("state", type=Path)
     autosave.add_argument("stage", choices=STAGES)
     autosave.add_argument("--unit", action="append", default=[])
     autosave.add_argument("--artifact", action="append", default=[])
+    autosave.add_argument("--quiet", action="store_true")
 
     fail = sub.add_parser("fail")
     fail.add_argument("state", type=Path)
     fail.add_argument("stage", choices=STAGES)
     fail.add_argument("--message", required=True)
+    fail.add_argument("--quiet", action="store_true")
 
     rollback = sub.add_parser("rollback")
     rollback.add_argument("state", type=Path)
+    rollback.add_argument("--quiet", action="store_true")
 
     args = parser.parse_args()
     try:
@@ -202,24 +213,35 @@ def main() -> int:
                     invalidate_after_source_change(state)
                     state["source_files"] = current
                     write_state(args.state, state)
-            elif args.command in {"complete", "autosave"}:
+            elif args.command == "complete":
+                stamp = now()
+                for stage_name in args.stages:
+                    existing = state["stages"].get(stage_name, {})
+                    completed_units = list(existing.get("completed_units", [])) if isinstance(existing, dict) else []
+                    state["stages"][stage_name] = {
+                        "status": "completed_with_limitations" if args.limitation else "completed",
+                        "updated_at": stamp,
+                        "completed_units": completed_units,
+                    }
+                    if args.limitation:
+                        state["stages"][stage_name]["limitation"] = args.limitation
+                artifacts = state.setdefault("artifacts", [])
+                for artifact in args.artifact:
+                    if artifact not in artifacts:
+                        artifacts.append(artifact)
+                state["last_error"] = None
+                write_state(args.state, state)
+            elif args.command == "autosave":
                 existing = state["stages"].get(args.stage, {})
                 completed_units = list(existing.get("completed_units", [])) if isinstance(existing, dict) else []
-                if args.command == "autosave":
-                    for unit in args.unit:
-                        if unit not in completed_units:
-                            completed_units.append(unit)
+                for unit in args.unit:
+                    if unit not in completed_units:
+                        completed_units.append(unit)
                 state["stages"][args.stage] = {
-                    "status": (
-                        "completed_with_limitations"
-                        if args.command == "complete" and args.limitation
-                        else ("completed" if args.command == "complete" else "in_progress")
-                    ),
+                    "status": "in_progress",
                     "updated_at": now(),
                     "completed_units": completed_units,
                 }
-                if args.command == "complete" and args.limitation:
-                    state["stages"][args.stage]["limitation"] = args.limitation
                 artifacts = state.setdefault("artifacts", [])
                 for artifact in args.artifact:
                     if artifact not in artifacts:
@@ -227,11 +249,13 @@ def main() -> int:
                 state["last_error"] = None
                 write_state(args.state, state)
             elif args.command == "skip":
-                state["stages"][args.stage] = {
-                    "status": "not_applicable",
-                    "updated_at": now(),
-                    "reason": args.reason,
-                }
+                stamp = now()
+                for stage_name in args.stages:
+                    state["stages"][stage_name] = {
+                        "status": "not_applicable",
+                        "updated_at": stamp,
+                        "reason": args.reason,
+                    }
                 state["last_error"] = None
                 write_state(args.state, state)
             elif args.command == "fail":
@@ -243,7 +267,8 @@ def main() -> int:
                     "updated_at": now(),
                 }
                 write_state(args.state, state)
-        print_summary(state)
+        if not args.quiet:
+            print_summary(state)
         return 0
     except (OSError, ValueError) as exc:
         print(str(exc), file=sys.stderr)

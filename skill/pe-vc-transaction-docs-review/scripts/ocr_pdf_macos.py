@@ -13,6 +13,12 @@ import tempfile
 from pathlib import Path
 
 
+PAGE_BLOCK_RE = re.compile(
+    r"<<<PEVC_PAGE_START:(\d+)>>>\n?(.*?)<<<PEVC_PAGE_END:\1:(OK|ERR)>>>",
+    re.DOTALL,
+)
+
+
 def find_pdftoppm() -> str | None:
     env_path = os.environ.get("PDFTOPPM")
     home = Path.home()
@@ -36,6 +42,48 @@ def natural_page_key(path: Path) -> list[object]:
 def fail(code: str, message: str, next_step: str, return_code: int) -> int:
     print(f"[{code}] {message} Next step: {next_step}", file=sys.stderr)
     return return_code
+
+
+def _ocr_images_batch(swift: str, swift_script: Path, images: list[Path]) -> tuple[list[str], list[int]]:
+    if len(images) == 1:
+        ocr = subprocess.run([swift, str(swift_script), str(images[0])], text=True, capture_output=True, check=False)
+        if ocr.returncode != 0:
+            return [f"\n===== PAGE 1 OCR FAILED =====\n{ocr.stderr.strip()}\n"], [1]
+        return [f"\n===== PAGE 1 =====\n{ocr.stdout.strip()}\n"], []
+
+    batch = subprocess.run(
+        [swift, str(swift_script), *(str(img) for img in images)],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    matches = list(PAGE_BLOCK_RE.finditer(batch.stdout))
+    if len(matches) == len(images):
+        chunks: list[str] = []
+        failed_pages: list[int] = []
+        for match in matches:
+            page_no = int(match.group(1))
+            body = match.group(2).strip()
+            status = match.group(3)
+            if status != "OK":
+                failed_pages.append(page_no)
+                err_msg = re.sub(r"<<<PEVC_PAGE_ERROR:(.*?)>>>", r"\1", body).strip()
+                chunks.append(f"\n===== PAGE {page_no} OCR FAILED =====\n{err_msg}\n")
+            else:
+                chunks.append(f"\n===== PAGE {page_no} =====\n{body}\n")
+        return chunks, failed_pages
+
+    # Fallback to page-by-page if batch output was interrupted
+    chunks = []
+    failed_pages = []
+    for i, image in enumerate(images, start=1):
+        ocr = subprocess.run([swift, str(swift_script), str(image)], text=True, capture_output=True, check=False)
+        if ocr.returncode != 0:
+            failed_pages.append(i)
+            chunks.append(f"\n===== PAGE {i} OCR FAILED =====\n{ocr.stderr.strip()}\n")
+        else:
+            chunks.append(f"\n===== PAGE {i} =====\n{ocr.stdout.strip()}\n")
+    return chunks, failed_pages
 
 
 def main() -> int:
@@ -96,15 +144,7 @@ def main() -> int:
                 "Provide a valid, decrypted PDF or the original Word file.",
                 1,
             )
-        chunks: list[str] = []
-        failed_pages: list[int] = []
-        for i, image in enumerate(images, start=1):
-            ocr = subprocess.run([swift, str(swift_script), str(image)], text=True, capture_output=True, check=False)
-            if ocr.returncode != 0:
-                failed_pages.append(i)
-                chunks.append(f"\n===== PAGE {i} OCR FAILED =====\n{ocr.stderr.strip()}\n")
-            else:
-                chunks.append(f"\n===== PAGE {i} =====\n{ocr.stdout.strip()}\n")
+        chunks, failed_pages = _ocr_images_batch(swift, swift_script, images)
         text = "\n".join(chunks).strip() + "\n"
 
     if args.output:

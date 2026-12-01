@@ -4,10 +4,10 @@ Use when the offshore company, usually a Cayman company, is the financing subjec
 
 ## 2025 Market Signals
 
-- Offshore structures were 33.49% of 2025 projects, rebounding from 2024 but still below older peaks; use the 2024/2025 average of 29.96% when a smoothed benchmark is needed.
-- In 2025 offshore structures, direct holding remained the majority at 59.15%, while VIE structures rebounded to 40.85%.
-- Hong Kong law was used in over 70% of 2025 offshore transaction documents; Delaware law appeared in 16.90%. Treat all non-PRC law conclusions as local-counsel confirmation points.
-- Arbitration remained dominant across VC/PE projects, at 93.87% in 2025.
+- Offshore structures were about 33% of 2025 projects, rebounding from 2024 while remaining below historical peaks; use the 2024/2025 two-year baseline of about 30% when a smoothed structural benchmark is needed.
+- In 2025 offshore structures, direct holding remained the majority at about 59%, while VIE structures rebounded to about 41%.
+- Hong Kong law was used in over 70% of 2025 offshore transaction documents; Delaware law appeared in about 17%. Treat all non-PRC law conclusions as local-counsel confirmation points.
+- Arbitration remained dominant across VC/PE projects, at about 94% in 2025.
 
 ## Substructure
 
@@ -76,7 +76,9 @@ VIE issues:
 
 - Check that VIE documents are listed, executed, and consistent with control assumptions.
 - Check triggers for redemption or termination if VIE contracts become invalid, unenforceable, or prohibited.
-- Check listing/IPO termination of special shareholder rights and regulatory filing assumptions.
+- Check listing/IPO termination of special shareholder rights and regulatory filing assumptions: map CSRC Overseas Listing Trial Measures (`证监会公告〔2023〕43号`, three-working-day post-submission filing and PRC legal opinion verification of special rights and VIE arrangements) alongside target exchange rules (such as HKEX pre-IPO investment guidance distinguishing divestment/redemption termination upon submission vs other special rights upon listing).
+- Check cross-border national-security and investment-restriction regimes where U.S. or other foreign nexus exists, including CFIUS (for U.S. businesses/TID assets) and the U.S. Outbound Investment Security Program (`31 C.F.R. Part 850`, covering U.S.-person or U.S.-managed-fund investments in PRC semiconductors/microelectronics, quantum information technologies, and specified AI systems), including LP excuse/opt-out and representations.
+- Check SAT Bulletin 7 (`国家税务总局公告2015年第7号`) Article 9 voluntary transaction reporting separately from mandatory responses to information requests and applicable withholding/self-filing; allocate escrow and indemnity for any offshore secondary transfer, redemption, or drag-along exit indirectly transferring PRC taxable assets.
 - Because 2025 VIE usage rebounded, keep VIE validity, control, license, PRC law-change, and unwinding/listing termination checks active whenever the operating business or regulated sector suggests VIE risk.
 
 Non-PRC law:
@@ -95,7 +97,7 @@ Offshore ESOP:
 - Reconcile authorized/reserved shares, pre/post-money pool, grant authority,
   vesting, leaver repurchase, change-of-control acceleration and Articles/cap-table treatment.
 - Map PRC employee foreign-exchange, tax and service/IP arrangements to the
-  actual award structure; do not assume one offshore plan works for every holder jurisdiction.
+  actual award structure: distinguish pre-IPO unexercised option / SAFE Circular 37 trust or SPV treatment from post-IPO collective registration under SAFE Circular 7 (`汇发〔2012〕7号`); do not assume one offshore plan works for every holder jurisdiction.
 
 ## Offshore Drafting Priorities by Side
 

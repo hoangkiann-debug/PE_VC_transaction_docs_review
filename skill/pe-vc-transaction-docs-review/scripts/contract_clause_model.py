@@ -13,22 +13,51 @@ CHINESE_DIGITS = {
     "零": 0,
     "〇": 0,
     "一": 1,
+    "壹": 1,
     "二": 2,
+    "贰": 2,
     "两": 2,
     "三": 3,
+    "叁": 3,
     "四": 4,
+    "肆": 4,
     "五": 5,
+    "伍": 5,
     "六": 6,
+    "陆": 6,
     "七": 7,
+    "柒": 7,
     "八": 8,
+    "捌": 8,
     "九": 9,
+    "玖": 9,
 }
-CHINESE_UNITS = {"十": 10, "百": 100, "千": 1000, "万": 10000}
+CHINESE_UNITS = {
+    "十": 10,
+    "拾": 10,
+    "百": 100,
+    "佰": 100,
+    "千": 1000,
+    "仟": 1000,
+    "万": 10000,
+    "萬": 10000,
+}
+ZH_NUM_CHARS = "零〇一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟萬\\d"
 
 ZH_ARTICLE_RE = re.compile(
-    r"^\s*(?:#{1,6}\s*)?第\s*([零〇一二两三四五六七八九十百千万\d]+)\s*条"
-    r"(?:\s*之\s*([零〇一二两三四五六七八九十百千万\d]+))?"
+    rf"^\s*(?:#{{1,6}}\s*)?第\s*([{ZH_NUM_CHARS}]+(?:\.\d+)*)\s*(?P<unit>[条款节章])"
+    rf"(?:\s*之\s*([{ZH_NUM_CHARS}]+))?"
     r"\s*[：:、.．-]?\s*(.*)$",
+    re.IGNORECASE,
+)
+ZH_SECTION_RE = re.compile(
+    rf"^\s*(?:#{{1,6}}\s*)?(?:([零〇一二三四五六七八九十百壹贰叁肆伍陆柒捌玖拾佰]+)\s*[、.．]"
+    rf"|[（(]\s*([零〇一二三四五六七八九十百壹贰叁肆伍陆柒捌玖拾佰]+)\s*[)）])\s*(.+)$"
+)
+SCHEDULE_HEADING_RE = re.compile(
+    rf"^\s*(?:#{{1,6}}\s*)?(?:(?P<zh_prefix>附件|附表|附录)\s*(?P<zh_num>[{ZH_NUM_CHARS}A-Za-z]+(?:[.\-][0-9A-Za-z]+)*)"
+    r"|(?P<en_prefix>schedule|exhibit|annex|appendix)\s+(?P<en_num>[A-Z0-9IVXLC]+(?:[.\-][A-Z0-9IVXLC]+)*))"
+    r"\s*[：:、.．-]?\s*(?P<title>.*)$",
     re.IGNORECASE,
 )
 EN_ARTICLE_RE = re.compile(
@@ -37,7 +66,12 @@ EN_ARTICLE_RE = re.compile(
     re.IGNORECASE,
 )
 DECIMAL_RE = re.compile(
-    r"^\s*(?:#{1,6}\s*)?(\d+(?:\.\d+){0,5})\s*(?:[条款]\s*)?(?:[：:、.．-]\s*|\s+)(.+)$"
+    r"^\s*(?:#{1,6}\s*)?(\d+(?:\.\d+){0,5})\s*(?:(?P<unit>[条款])\s*)?(?P<delim>[：:、.．-]\s*|\s+)(.+)$"
+)
+NON_HEADING_DECIMAL_TAIL_RE = re.compile(
+    r"^(?:年|月|日|元|万元|亿元|美元|万美元|港元|%|股|份|天|个?(?:工作)?日|"
+    r"business\s+days?|calendar\s+days?|days?|months?|years?|shares?|rmb|usd|hkd)\b",
+    re.IGNORECASE,
 )
 MARKDOWN_HEADING_RE = re.compile(r"^\s*(#{1,6})\s+(.+?)\s*$")
 
@@ -84,6 +118,8 @@ def chinese_number(value: str) -> int | None:
 
 def normalize_label(kind: str, raw: str, suffix: str | None = None) -> str:
     if kind == "zh_article":
+        if "." in raw and all(seg.isdigit() for seg in raw.split(".") if seg):
+            return f"clause:{raw.strip('.')}"
         base = chinese_number(raw)
         if base is None:
             return f"article:{compact_text(raw)}"
@@ -92,6 +128,13 @@ def normalize_label(kind: str, raw: str, suffix: str | None = None) -> str:
             suffix_value = str(suffix_number) if suffix_number is not None else compact_text(suffix)
             return f"article:{base}.{suffix_value}"
         return f"article:{base}"
+    if kind in {"zh_section", "zh_subsection"}:
+        num = chinese_number(raw)
+        prefix = "section" if kind == "zh_section" else "subsection"
+        return f"{prefix}:{num if num is not None else compact_text(raw)}"
+    if kind == "schedule":
+        num = chinese_number(raw)
+        return f"schedule:{num if num is not None else compact_text(raw)}"
     if kind == "decimal":
         return f"clause:{raw.strip('.')}"
     if kind == "en_article":
@@ -102,13 +145,35 @@ def normalize_label(kind: str, raw: str, suffix: str | None = None) -> str:
 def detect_heading(text: str) -> dict[str, object] | None:
     match = ZH_ARTICLE_RE.match(text)
     if match:
-        raw, suffix, title = match.groups()
-        display = f"第{raw}条" + (f"之{suffix}" if suffix else "")
+        raw = match.group(1)
+        unit = match.group("unit")
+        suffix = match.group(3)
+        title = match.group(4)
+        display = f"第{raw}{unit}" + (f"之{suffix}" if suffix else "")
+        level = raw.count(".") + 1 if "." in raw else 1
         return {
             "kind": "zh_article",
             "label": display,
             "normalized_label": normalize_label("zh_article", raw, suffix),
             "title": title.strip(),
+            "level": level,
+        }
+    match = SCHEDULE_HEADING_RE.match(text)
+    if match:
+        zh_prefix = match.group("zh_prefix")
+        if zh_prefix:
+            raw = match.group("zh_num")
+            display = f"{zh_prefix}{raw}"
+        else:
+            en_prefix = match.group("en_prefix")
+            raw = match.group("en_num")
+            display = f"{en_prefix.title()} {raw}"
+        title = (match.group("title") or "").strip()
+        return {
+            "kind": "schedule",
+            "label": display,
+            "normalized_label": normalize_label("schedule", raw),
+            "title": title,
             "level": 1,
         }
     match = EN_ARTICLE_RE.match(text)
@@ -121,16 +186,41 @@ def detect_heading(text: str) -> dict[str, object] | None:
             "title": title.strip(),
             "level": 1,
         }
+    match = ZH_SECTION_RE.match(text)
+    if match:
+        sec_raw, sub_raw, title = match.groups()
+        if sec_raw:
+            return {
+                "kind": "zh_section",
+                "label": f"{sec_raw}、",
+                "normalized_label": normalize_label("zh_section", sec_raw),
+                "title": title.strip(),
+                "level": 1,
+            }
+        return {
+            "kind": "zh_subsection",
+            "label": f"（{sub_raw}）",
+            "normalized_label": normalize_label("zh_subsection", sub_raw),
+            "title": title.strip(),
+            "level": 2,
+        }
     match = DECIMAL_RE.match(text)
     if match:
-        raw, title = match.groups()
-        return {
-            "kind": "decimal",
-            "label": raw,
-            "normalized_label": normalize_label("decimal", raw),
-            "title": title.strip(),
-            "level": raw.count(".") + 1,
-        }
+        raw = match.group(1)
+        unit = match.group("unit")
+        delim = match.group("delim") or ""
+        title = match.group(4).strip()
+        first_seg = int(raw.split(".", 1)[0])
+        has_explicit_punct = bool(unit) or any(ch in delim for ch in "：:、.．-")
+        if 1 <= first_seg <= 99 and not NON_HEADING_DECIMAL_TAIL_RE.match(title):
+            if "." in raw or has_explicit_punct:
+                return {
+                    "kind": "decimal",
+                    "label": raw,
+                    "normalized_label": normalize_label("decimal", raw),
+                    "title": title,
+                    "level": raw.count(".") + 1,
+                }
     match = MARKDOWN_HEADING_RE.match(text)
     if match:
         markers, title = match.groups()

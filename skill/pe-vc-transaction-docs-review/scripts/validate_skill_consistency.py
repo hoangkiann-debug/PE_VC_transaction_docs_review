@@ -18,7 +18,11 @@ from review_schema import COMMENT_HEADERS, ISSUE_HEADERS, MAJOR_HEADERS
 
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCE_LINK = re.compile(r"(?<![A-Za-z0-9_.-])((?:references|scripts|assets)/[A-Za-z0-9_./&:-]+(?:\.md|\.json|\.py|\.swift|\.csv))")
-USER_ABSOLUTE_PATH = re.compile("/" + "Users/" + r"[^/\s]+/")
+USER_ABSOLUTE_PATH = re.compile(
+    "(?:/" + "Users/" + r"[^/\s]+/|[A-Za-z]:\\[Uu]sers\\[^\\\s]+\\)"
+)
+PLATFORM_METADATA_FILES = {"_meta.json", "_skillhub_meta.json", "_icon.png"}
+SKILL_NAME_RE = re.compile(r"(?m)^name:\s*['\"]?([a-z0-9]+(?:-[a-z0-9]+)*)['\"]?\s*$")
 EXPECTED_BENCHMARK_IDS = {
     "transaction_structure", "preemptive_right", "rofr", "co_sale", "redemption",
     "redemption_obligors", "redemption_price", "anti_dilution", "drag_along",
@@ -98,10 +102,19 @@ def parse_date(value: object, label: str, errors: list[str]) -> dt.date | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--max-authority-age-days", type=int, default=180)
+    ap.add_argument("--reference-date", help="Optional ISO date (YYYY-MM-DD) for deterministic freshness checks.")
+    ap.add_argument("--warn-only-freshness", action="store_true", help="Downgrade stale authority errors to warnings.")
     args = ap.parse_args()
     if args.max_authority_age_days < 1:
         print("[ERROR][CONSISTENCY-INPUT-001] --max-authority-age-days must be positive", file=sys.stderr)
         return 2
+    reference_today = dt.date.today()
+    if args.reference_date:
+        try:
+            reference_today = dt.date.fromisoformat(args.reference_date)
+        except ValueError:
+            print("[ERROR][CONSISTENCY-INPUT-002] --reference-date must be YYYY-MM-DD", file=sys.stderr)
+            return 2
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -133,13 +146,16 @@ def main() -> int:
     for path in ROOT.rglob("*"):
         if not path.is_file():
             continue
+        rel = path.relative_to(ROOT)
+        if "__pycache__" in rel.parts or rel.name in PLATFORM_METADATA_FILES or rel.parts[0].startswith("_"):
+            continue
         if path.suffix in {".md", ".py", ".json", ".yaml", ".yml", ".csv", ".swift"}:
             try:
                 text = path.read_text(encoding="utf-8-sig")
             except UnicodeError:
                 continue
             if USER_ABSOLUTE_PATH.search(text):
-                errors.append(f"{path.relative_to(ROOT)}: contains a user-specific absolute path")
+                errors.append(f"{rel}: contains a user-specific absolute path")
 
     for script in sorted((ROOT / "scripts").glob("*.py")):
         try:
@@ -161,13 +177,17 @@ def main() -> int:
     )
 
     legal_data = load_json(ROOT / "references" / "legal-authorities.json", errors)
-    legal_report = validate_legal_registry(legal_data)
+    legal_report = validate_legal_registry(legal_data, today=reference_today)
     errors.extend(f"legal-authorities.json: {error}" for error in legal_report["errors"])
     verified = parse_date(legal_data.get("last_verified"), "legal-authorities.json last_verified", errors)
     if verified:
-        age = (dt.date.today() - verified).days
+        age = (reference_today - verified).days
         if age > args.max_authority_age_days:
-            errors.append(f"legal-authorities.json is stale: {age} days old")
+            message = f"legal-authorities.json is stale: {age} days old"
+            if args.warn_only_freshness:
+                warnings.append(message)
+            else:
+                errors.append(message)
         elif age > 90:
             warnings.append(f"legal-authorities.json is {age} days old; refresh before high-stakes reliance")
 
@@ -196,6 +216,8 @@ def main() -> int:
         for item in benchmark_data.get("benchmarks", []):
             if isinstance(item, dict) and "citations" in item:
                 errors.append(f"public benchmark {item.get('id', '<unknown>')} must not contain citations")
+            if isinstance(item, dict) and "calculations" in item:
+                errors.append(f"public benchmark {item.get('id', '<unknown>')} must not contain exact calculations")
     else:
         from audit_benchmark_provenance import validate_data as validate_benchmark_provenance
 
@@ -204,10 +226,12 @@ def main() -> int:
 
     validate_templates(errors)
 
+    name_match = SKILL_NAME_RE.search(skill_text)
+    canonical_name = name_match.group(1) if name_match else ROOT.name
     agent_text = (ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
-    if f"$${ROOT.name}" in agent_text:
+    if f"$${canonical_name}" in agent_text:
         errors.append("agents/openai.yaml contains a malformed skill invocation")
-    if f"${ROOT.name}" not in agent_text:
+    if f"${canonical_name}" not in agent_text:
         errors.append("agents/openai.yaml default_prompt must mention the skill with $skill-name")
 
     for warning in warnings:

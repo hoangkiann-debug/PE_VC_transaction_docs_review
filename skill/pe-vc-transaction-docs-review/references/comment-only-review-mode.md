@@ -78,8 +78,16 @@ substring-range comments require manual Word tooling or a future extension.
 
 Only after user approval:
 
-- Confirm the display name for the tracked revisions if it is not already explicit; do not inherit a tool or model name.
-- Convert accepted proposed wording into tracked changes or direct redline.
+- Confirm the display name for the tracked revisions if it is not already explicit; do not inherit a tool or model name (`Codex`, `AI`, `Agent`, `Reviewer`, etc.).
+- Convert accepted proposed wording into deterministic OOXML Track Changes in a separate file using `scripts/apply_redline_plan.py`:
+
+  ```bash
+  python3 scripts/apply_redline_plan.py apply source.docx redlines.csv \
+    --output reviewed-redline.docx --report reviewed-redline.apply.json \
+    --author "用户确认的显示名称"
+  ```
+
+- Verify in the apply report that `source_file_unchanged`, `before_text_matches_source`, and `revision_identity_ok` are all `true`. Use `apply_redline_plan.py rollback` with that report if any revision batch must be reversed cleanly.
 - Preserve the issue log for negotiation context.
 - For multi-option wording, ask the user which version to use or choose the balanced version and explain.
 

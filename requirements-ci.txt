@@ -1,2 +1,1 @@
 -r requirements-optional.txt
-PyYAML==6.0.2

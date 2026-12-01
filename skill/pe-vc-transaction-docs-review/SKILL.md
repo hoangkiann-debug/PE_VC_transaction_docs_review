@@ -4,7 +4,7 @@ description: "面向未上市公司股权融资的专业交易文件审阅能力
 license: Apache-2.0
 metadata:
   slug: "pe-vc-transaction-docs-review"
-  version: "0.1.16"
+  version: "0.1.17"
   display-name: "[Gardner's Vault] PE/VC私募交易文件审阅"
   summary: "面向未上市公司股权融资，覆盖初稿、红线稿、跨文件冲突、市场惯例与重大问题清单。"
   tags: "法律, PE/VC, 股权融资, 交易文件审阅"
@@ -15,7 +15,7 @@ metadata:
   homepage: "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review"
   support: "https://github.com/hoangkiann-debug/PE_VC_transaction_docs_review/issues"
   wechat-public-account: "加德纳的宝匣"
-  last-reviewed: "2026-08-06"
+  last-reviewed: "2026-12-01"
   languages: "zh-CN, en"
 ---
 
@@ -195,7 +195,7 @@ metadata:
 |---|---|---|
 | 必读基础层 | 每个事项开始时 | `references/intake-and-routing.md`、`references/review-quality-gates.md`、`references/matter-profile-and-confidentiality.md` |
 | 场景工作层 | 只按本次架构、立场、轮次和交付读取 | `references/rmb-structure-playbook.md` 或 `references/offshore-structure-playbook.md`；`references/party-side-positions.md`；后续稿读取 `references/multi-round-review.md`；交付读取 `references/output-templates.md` |
-| 深度核验层 | 只有相关问题出现时 | 市场数据、法律依据、条款清单、压力测试、OCR、连接器、完整示例及评测文件 |
+| 深度核验层 | 只有相关问题出现时 | 市场数据、法律依据、条款清单、压力测试、OCR、连接器、完整示例 |
 
 大型JSON只通过查询脚本读取；第一次使用需要看完整“上传到交付”过程时，直接读取 `references/complete-output-example.md` 的第0至第8节，无需浏览其余参考文件。
 
@@ -209,12 +209,12 @@ metadata:
 8. 外部连接器可能参与时，读取 `references/connector-degradation-policy.md`；目标主体事实影响审阅时，读取 `references/entity-and-diligence-data-layer.md`。准确区分已连接、已配置但未验证和不可用。
 9. 按架构读取：人民币境内使用 `references/rmb-structure-playbook.md`；境外美元直持/VIE使用 `references/offshore-structure-playbook.md`。
 10. 对照 `references/clause-review-checklists.md`、`references/recent-practice-stress-tests-2024-2026.md` 和 `references/negotiation-pattern-stress-tests.md`，把每个相关条款族标记为已审、无关、缺文件或暂缓。
-11. 使用 `references/market-benchmarks-2024-2025.md`、`references/benchmark-data.json` 或 `scripts/benchmark_lookup.py` 查询市场背景。结构化数据固定包含23个唯一主题；交付前由 `scripts/validate_skill_consistency.py` 检查JSON可解析、主题无缺失/重复、必需字段完整。2025数据为主要锚点；2024与2025口径可比时使用两年平均；不可比时仅用2025并在内部记录。对外呈现按整数百分比概述，精确值只用于内部计算和核验。
-12. 法律效力或可执行性问题读取 `references/legal-authority-protocol.md`、`references/legal-authorities.json`、`references/prc-law-risk-notes.md` 和 `references/article-digest.md`，并用 `scripts/legal_authority_lookup.py` 核验效力层级、状态、定位和日期。二手文章不是一手法律依据。
+11. 使用 `scripts/benchmark_lookup.py` 或 `references/market-benchmarks-2024-2025.md` 查询市场背景（不直接将整个 `references/benchmark-data.json` 载入上下文）。结构化数据固定包含23个唯一主题：以最新年度（2025）数据为主要锚点，仅在交易架构基线上保留2024/2025两年平滑参考（及有可比口径的优先认购基线）。对外呈现一律按整数百分比概述，精确值只用于内部维护核验。
+12. 法律效力或可执行性问题读取 `references/legal-authority-protocol.md`、`references/prc-law-risk-notes.md` 和 `references/article-digest.md`，并用 `scripts/legal_authority_lookup.py` 按需检索效力层级、状态、条文定位和核验日期（不把整个 `references/legal-authorities.json` 放入上下文）。二手文章不是一手法律依据。
 13. 按用户立场使用 `references/party-side-positions.md`。
-14. 按 `references/output-templates.md` 和 `references/comment-only-review-mode.md` 交付；需要查看成品形态时读取 `references/complete-output-example.md`。Word批注必须锚定当前可见正文中的唯一原文片段，并另存输出文件，不覆盖源文件；生成带批注或修订痕迹的Word文件前必须确认作者显示名称，应用报告还须核验实际写入名称与用户选择一致。
+14. 按 `references/output-templates.md` 和 `references/comment-only-review-mode.md` 交付；需要查看成品形态时读取 `references/complete-output-example.md`。Word批注（`scripts/apply_comment_plan.py`）与用户明确要求的Word原生修订（`scripts/apply_redline_plan.py`）均须锚定当前可见正文中的唯一原文片段，并另存输出文件、不覆盖源文件；生成Word成品前必须确认作者显示名称，应用报告还须核验实际写入名称与用户选择一致。
 15. 首轮重大问题生成 Major Issue List；后续轮次使用 `scripts/update_major_issue_list.py` 保持 Issue ID 稳定并更新状态。状态必须遵循用户指定口径；对方在收到我方立场后返还的版本中明确保留争议文本时，标记为 Rejected，而不是 Open。
-16. 交付前使用 `scripts/validate_issue_log.py`、`scripts/validate_major_issue_list.py` 和 `scripts/validate_skill_consistency.py` 完成适用的质量检查；再依据 `assets/review-completion-gate-template.json` 建立本事项总质检配置，并运行 `scripts/validate_review_completion.py`。只有状态为 `passed` 时才可无保留地表述“审阅完成”；`passed_with_limitations` 必须在交付首页突出披露限制；`blocked` 时不得作出任何完成表述。使用进度文件时同步标记已完成阶段和产物。中断后先运行 `scripts/review_checkpoint.py resume` 核验源文件指纹，再从首个未完成或已失效阶段继续，不重复已完成的外部动作。
+16. 交付前使用 `scripts/validate_issue_log.py` 和 `scripts/validate_major_issue_list.py` 完成适用的产物检查；再依据 `assets/review-completion-gate-template.json` 建立本事项总质检配置，并运行 `scripts/validate_review_completion.py`。只有状态为 `passed` 时才可无保留地表述“审阅完成”；`passed_with_limitations` 必须在交付首页突出披露限制；`blocked` 时不得作出任何完成表述。使用进度文件时同步标记已完成阶段和产物（支持批量标记阶段）。中断后先运行 `scripts/review_checkpoint.py resume` 核验源文件指纹，再从首个未完成或已失效阶段继续，不重复已完成的外部动作。（`scripts/validate_skill_consistency.py` 仅在维护或修改本 Skill 时运行，不在每次客户审阅时重复执行。）
 
 以上16步各自都是自动保存点。长文件包在每完成一个文件或一个条款族后，还应运行 `scripts/review_checkpoint.py autosave` 记录稳定编号和产物路径；不等待整套审阅结束才保存。确实不适用的阶段使用 `review_checkpoint.py skip --reason` 明确标记，不得让它保持 `pending`；有限完成的阶段使用 `complete --limitation` 记录限制。进度文件不得写入合同正文、批注内容或审阅结论，只保存文件指纹、阶段状态、已完成单元的稳定编号和产物路径。OCR自动尝试全部可用本地引擎后仍失败时，必须立即输出 `OCR-MANUAL-001` 的三项替代材料清单并继续其他文件，不得停在技术错误上。
 
@@ -313,5 +313,3 @@ metadata:
 - 不默认缺失的披露函、章程、side letter、ESOP、VIE文件或批准文件“没有问题”。
 - 企业信息查询结果不能替代交易文件中的正式披露。
 - 未经用户明确授权，不跨事项读取或比较其他项目材料。
-
-评估或修改本 Skill 时，读取 `references/evaluation-protocol.md`，使用 `scripts/prepare_blind_evaluation.py` 准备隔离的模拟案例，并用 `scripts/score_blind_evaluation.py` 评分。自动检查不能替代独立律师按六个维度作出的人工质量评分。

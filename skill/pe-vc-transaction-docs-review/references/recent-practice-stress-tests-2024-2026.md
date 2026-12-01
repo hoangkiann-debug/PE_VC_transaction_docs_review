@@ -39,8 +39,10 @@ Additional stress tests:
   assumption, obligee consent, release/novation conditions, and continuing
   liability where intended.
 - For a founder cap based on shares or share value, define the valuation date,
-  valuation method, negative-value treatment, transfer restrictions, interim
-  leakage, security and fault/fraud carve-outs.
+  valuation method, net-after-tax realizable proceeds (deducting individual income
+  tax and disposal costs), negative-value treatment, transfer restrictions, interim
+  leakage, security, fault/fraud carve-outs, and an investor Cap Fall-Away if the
+  founder fails to cooperate with disposal within an agreed window (e.g., 60-90 days).
 - If spouse consent, guarantee, or marital-property recourse matters, identify the
   exact signatory, capacity, consent language, scope and local enforceability.
   Do not infer spouse liability from marital status.
@@ -111,14 +113,23 @@ Additional stress tests:
 
 Classify the investor and transaction before applying a regulatory checklist:
 
-- State-owned asset transaction: determine the ownership chain, transaction
-  type, approval route, whether the deal is publicly conducted through a property
-  exchange, appraisal/filing status, announcement and selection terms, and which
-  party controls each approval. For an in-scope public transfer or capital
-  increase, compare the agreement against the 2025 operation rules, including
-  restrictions on buyback, benefit compensation, nominee holding, disguised debt
-  and post-selection price adjustment. Do not extend those restrictions to every
-  state-owned investor without an applicability analysis.
+- State-owned asset transaction and government-guided fund: determine the ownership
+  chain, whether the target or transferor is an SOE/state-controlled entity under
+  SASAC/MOF Order No. 32 (public exchange + filed/approved appraisal baseline;
+  strict statutory gateways under Articles 31-32 and 45-46 for non-public agreement
+  deals) and the 2025 operation rules (prohibitions on buyback, benefit compensation,
+  nominee holding, disguised debt and post-selection price adjustment in public
+  exchange deals), or a government investment fund subject to `国办发〔2025〕1号`
+  (reinvestment `返投` / domicile flexibility, disguised-debt ban, and charter/LPA
+  exit pricing). Do not extend public-exchange prohibitions to every state-backed LP
+  without an applicability analysis.
+- Cross-border tech restrictions, IPO VAM cleanup, and indirect transfer tax: for
+  U.S.-nexus investors or targets in semiconductors, quantum, or AI, screen CFIUS and
+  the U.S. Outbound Investment Security Program (`31 C.F.R. Part 850`); for IPO
+  survival/termination clauses, separate A-share `发行类第4号` (`4-3 对赌协议`,
+  `"自始无效"` accounting cut-off) from CSRC overseas listing filing (`证监会公告〔2023〕43号`)
+  and HKEX rules; for offshore secondary/redemption/drag exits, allocate SAT Bulletin 7
+  (`国家税务总局公告2015年第7号`) voluntary transaction reporting separately from statutory withholding or self-filing.
 - Insurance capital: determine whether the investment and related holdings create
   control or joint control, whether look-through or aggregation applies, whether
   regulatory approval is a condition, and whether own-funds, industry, lending,

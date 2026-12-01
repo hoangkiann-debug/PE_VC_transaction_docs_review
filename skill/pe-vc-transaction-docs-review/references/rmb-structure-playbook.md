@@ -4,11 +4,11 @@ Use when the PRC entity is the financing subject and investors directly hold equ
 
 ## 2025 Market Signals
 
-- RMB/onshore structures remained the majority but fell to 66.51% of 2025 projects; use the 2024/2025 average of 70.05% when a smoothed benchmark is needed.
-- Pure domestic structures reached 73.05% of onshore projects in 2025, while foreign-invested onshore structures were 26.95%.
-- 87.20% of 2025 onshore financing subjects were limited liability companies.
-- State-owned/government-backed investors appeared in over 50% of onshore projects. When present, check internal approvals, investment scope, signing authority, valuation/compliance process, and any special reporting or exit constraints.
-- In 2025 onshore LLC projects, founders had not fully paid registered capital before closing in 62.39% of cases, mostly because the contribution deadline had not arrived.
+- RMB/onshore structures remained the majority at about 67% of 2025 projects; use the 2024/2025 two-year baseline of about 70% when a smoothed structural benchmark is needed.
+- Pure domestic structures reached about 73% of onshore projects in 2025, while foreign-invested onshore structures (including QFLP and direct foreign investors) were about 27%.
+- About 87% of 2025 onshore financing subjects were limited liability companies, with about 10% structured as joint stock companies.
+- State-owned/government-backed investors appeared in over 50% of onshore projects. When present, distinguish SOE/state-controlled entities (SASAC/MOF Order No. 32 and 2025 operation rules) from government-guided funds (`国办发〔2025〕1号` on local reinvestment `返投`, domicile rules, and charter/LPA exit pricing) and check internal approvals, signing authority, valuation/appraisal, and exit constraints.
+- In 2025 onshore LLC projects, founders had not fully paid registered capital before closing in about 62% of cases, mostly because the contribution deadline had not arrived.
 
 ## Core Review Focus
 
@@ -39,9 +39,8 @@ Company redemption and capital reduction:
   implementation and enforcement. If no exercise window is stated, flag the
   nonbinding official reference view on a reasonable period rather than calling
   six months a statutory deadline.
-- For selective capital reduction, identify statutory approval and creditor
-  steps, contractual consent, equality issues and the payment path; do not infer
-  a universal voting threshold from isolated case commentary.
+- For selective capital reduction, note that Company Law Article 224(3) requires unanimous agreement of all shareholders in an LLC (whereas a JSC may rely on express authorization in its articles of association), alongside creditor notice/protection and payment-path verification.
+- Check A-share IPO trajectory alignment under CSRC Issuance Guideline No. 4 (`4-3 对赌协议`): identify issuer participation, control, valuation links and operational/investor impact; assess equity stability and accounting on the facts. Review any revival and the signing date of a retroactive release (after the financial report: obtain a subsequent audited report).
 - For multiple financing rounds, distinguish redemption exercise conditions from
   contractual payment order and actual enforcement ranking. Draft same-rank pro
   rata allocation, priority, shortfall, turnover/clawback, notice and coordination.
@@ -49,12 +48,15 @@ Company redemption and capital reduction:
   reasonable-efforts or result obligation and define qualification, minimum price,
   deadline, evidence, transfer-against-payment and the effect on redemption rights.
 
-Registered capital and contribution:
+Registered capital, JSC vs LLC form, and contribution:
 
 - Check subscribed vs paid-in capital, contribution deadlines, acceleration clauses, founder contribution defects, and predecessor shareholder liability.
-- Route current-law research through Company Law Articles 47, 51, 52, 54 and 88,
+- Distinguish LLCs from joint stock companies (`股份有限公司`): under Company Law Article 98, JSC promoters must pay in full before incorporation (no five-year subscribed window), and pre-2024 JSCs must complete full paid-in capital by 2027-06-30 under State Council Order No. 784 Article 2; JSCs may issue statutory class shares under Articles 144-146, whereas LLC liquidation residue follows paid-in/contribution ratios under Article 236(2) unless supplemented by inter-shareholder proceeds redistribution covenants.
+- Route current-law research through Company Law Articles 47, 50, 51, 52, 54, 88 and 98,
   the registered-capital transition regulation, and applicable temporal-effect
   authorities. Record the company formation date and equity-transfer date.
+- Flag the Article 52(3) co-shareholder contribution trap: if forfeited founder equity is neither transferred nor cancelled within six months, remaining shareholders (including investors) bear proportionate statutory contribution obligations.
+- Where foreign capital invests onshore via QFLP (`合格境外有限合伙人`) or FIE channels, verify foreign-investment negative-list compliance, QFLP pilot scope, FX conversion/settlement rules (`汇发〔2025〕43号`), and SAMR FIE information reporting.
 - Verify whether new investment is capital increase, equity transfer, or mixed primary/secondary sale.
 - Check whether consideration, registered capital, capital reserve, and tax treatment are internally consistent.
 - Do not equate capital reserve with paid-in registered capital. If an amount is
@@ -74,7 +76,7 @@ Governance:
 
 - Reserved matters must distinguish shareholder-level and board-level approval.
 - Avoid overbroad investor single-veto rights that create governance deadlock or merger-control/control concerns.
-- Board appointment thresholds and observer rights should survive dilution only if the threshold remains met.
+- Board appointment thresholds and observer rights should survive dilution only if the threshold remains met; also check Audit Committee (`审计委员会`) replacement of supervisors (Articles 69 and 121), mandatory employee representative director at 300+ employees (Article 68), legal-representative resignation linkage (Articles 10 and 35), and compensation exposure for unjustifiable early director removal (Article 71).
 - For state-owned/government-backed or listed-company investors, confirm whether reserved matters, information rights, transfer restrictions, or exit rights need internal approval or disclosure-sensitive handling.
 - If the transaction is an in-scope public state-asset transfer or capital
   increase, compare the agreement with the announcement/selection record and the

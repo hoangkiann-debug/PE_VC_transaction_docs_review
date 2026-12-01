@@ -11,7 +11,15 @@ ISSUE_FIELDS = {
     "file": ["File", "文件"],
     "clause": ["Clause", "条款"],
     "location": ["Agreement Location", "File/Clause", "Location", "协议位置", "文件/条款", "位置"],
-    "current_text": ["Current Text", "Current Text Summary", "Anchor Text", "当前文本", "当前文本摘要", "锚定文本"],
+    "current_text": [
+        "Current Text",
+        "Anchor Text",
+        "Current Text Summary",
+        "当前原文锚点",
+        "当前文本",
+        "锚定文本",
+        "当前文本摘要",
+    ],
     "issue": ["Issue", "问题"],
     "position": ["Our Position", "Position", "我方立场"],
     "issue_type": ["Issue Type", "问题类型"],
@@ -58,7 +66,7 @@ ISSUE_HEADERS = {
         "编号",
         "文件",
         "条款",
-        "当前文本摘要",
+        "当前原文锚点",
         "问题",
         "我方立场",
         "问题类型",
@@ -201,8 +209,14 @@ def canonical_risk(value: object) -> str | None:
     return None
 
 
-def statuses_in_text(value: object) -> list[str]:
-    text = str(value or "").strip().lower()
+STATUS_PREFIX_RE = re.compile(
+    r"^\s*(?:status|状态)\s*[：:]\s*([^；;|\n—–-]+)|^\s*[\[【]([^\]】\n]+)[\]】]",
+    re.I,
+)
+
+
+def _scan_statuses(fragment: str) -> list[str]:
+    text = fragment.strip().lower()
     matches: list[tuple[int, str]] = []
     for canonical, labels in STATUS_LABELS.items():
         for label in labels.values():
@@ -210,7 +224,7 @@ def statuses_in_text(value: object) -> list[str]:
             if has_cjk(label):
                 found = label_lower in text
             else:
-                found = bool(re.search(rf"(?<![a-z]){re.escape(label_lower)}(?![a-z])", text))
+                found = bool(re.search(rf"(?<![a-z0-9-]){re.escape(label_lower)}(?![a-z0-9-])", text))
             if found:
                 matches.append((len(label_lower), canonical))
                 break
@@ -222,6 +236,33 @@ def statuses_in_text(value: object) -> list[str]:
     if "partially_accepted" in selected and "accepted" in selected:
         selected.remove("accepted")
     return selected
+
+
+def statuses_in_text(value: object) -> list[str]:
+    raw = str(value or "").strip()
+    if not raw:
+        return []
+    prefix_match = STATUS_PREFIX_RE.match(raw)
+    if prefix_match:
+        prefix_text = prefix_match.group(1) or prefix_match.group(2) or ""
+        prefix_hits = _scan_statuses(prefix_text)
+        if len(prefix_hits) == 1:
+            return prefix_hits
+    head_clause = re.split(r"[；;—–\n]", raw, maxsplit=1)[0].strip()
+    if ":" in head_clause or "：" in head_clause:
+        left, right = re.split(r"[：:]", head_clause, maxsplit=1)
+        left_hits = _scan_statuses(left)
+        if len(left_hits) == 1 and left.strip().lower() not in {"status", "状态"}:
+            return left_hits
+        if left.strip().lower() in {"status", "状态"}:
+            right_hits = _scan_statuses(right)
+            if len(right_hits) == 1:
+                return right_hits
+    else:
+        head_hits = _scan_statuses(head_clause)
+        if len(head_hits) == 1 and len(head_clause) <= 32:
+            return head_hits
+    return _scan_statuses(raw)
 
 
 def localized_status(canonical: str, language: str) -> str:

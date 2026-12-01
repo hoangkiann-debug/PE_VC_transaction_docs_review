@@ -24,6 +24,7 @@ REVISION_TYPES = {
     "moveTo": "moved_to",
 }
 STORY_PART_PATTERN = re.compile(r"^word/(?:document|footnotes|endnotes|header\d+|footer\d+)\.xml$")
+ZH_DIGITS_SMALL = ("零", "一", "二", "三", "四", "五", "六", "七", "八", "九")
 
 
 def _local_tag(element: ET.Element) -> str:
@@ -78,6 +79,253 @@ def _add_warning(result: dict, message: str) -> None:
     result["warning"] = " ".join(warnings)
 
 
+def _int_to_chinese(n: int) -> str:
+    if n <= 0:
+        return str(n)
+    if n < 10:
+        return ZH_DIGITS_SMALL[n]
+    if n < 20:
+        return "十" + (ZH_DIGITS_SMALL[n % 10] if n % 10 else "")
+    if n < 100:
+        tens, rem = divmod(n, 10)
+        return ZH_DIGITS_SMALL[tens] + "十" + (ZH_DIGITS_SMALL[rem] if rem else "")
+    if n < 1000:
+        hundreds, rem = divmod(n, 100)
+        if rem == 0:
+            return ZH_DIGITS_SMALL[hundreds] + "百"
+        if rem < 10:
+            return ZH_DIGITS_SMALL[hundreds] + "百零" + ZH_DIGITS_SMALL[rem]
+        return ZH_DIGITS_SMALL[hundreds] + "百" + _int_to_chinese(rem)
+    return str(n)
+
+
+def _int_to_roman(n: int) -> str:
+    if n <= 0 or n >= 4000:
+        return str(n)
+    pairs = (
+        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+    )
+    out: list[str] = []
+    remaining = n
+    for value, symbol in pairs:
+        while remaining >= value:
+            out.append(symbol)
+            remaining -= value
+    return "".join(out)
+
+
+def _int_to_alpha(n: int) -> str:
+    if n <= 0:
+        return str(n)
+    chars: list[str] = []
+    cur = n
+    while cur > 0:
+        cur, rem = divmod(cur - 1, 26)
+        chars.append(chr(ord("A") + rem))
+    return "".join(reversed(chars))
+
+
+def _format_num_value(val: int, num_fmt: str) -> str:
+    fmt = (num_fmt or "decimal").strip()
+    if fmt in {"chineseCounting", "chineseCountingThousand", "ideographTraditional", "taiwaneseCounting", "japaneseCounting"}:
+        return _int_to_chinese(val)
+    if fmt == "upperRoman":
+        return _int_to_roman(val)
+    if fmt == "lowerRoman":
+        return _int_to_roman(val).lower()
+    if fmt == "upperLetter":
+        return _int_to_alpha(val)
+    if fmt == "lowerLetter":
+        return _int_to_alpha(val).lower()
+    if fmt == "decimalZero":
+        return f"{val:02d}"
+    if fmt == "bullet":
+        return "•"
+    return str(val)
+
+
+def _parse_numbering_and_styles(zf: zipfile.ZipFile) -> tuple[dict[str, dict[int, dict[str, object]]], dict[str, tuple[str, int]]]:
+    num_defs: dict[str, dict[int, dict[str, object]]] = {}
+    style_num_map: dict[str, tuple[str, int]] = {}
+
+    if "word/numbering.xml" in zf.namelist():
+        try:
+            num_root = ET.fromstring(zf.read("word/numbering.xml"))
+            abstract_map: dict[str, dict[int, dict[str, object]]] = {}
+            for abstract in num_root.findall("w:abstractNum", NS):
+                abs_id = _w_attr(abstract, "abstractNumId")
+                if abs_id is None:
+                    continue
+                levels: dict[int, dict[str, object]] = {}
+                for lvl in abstract.findall("w:lvl", NS):
+                    ilvl_raw = _w_attr(lvl, "ilvl")
+                    if ilvl_raw is None or not ilvl_raw.isdigit():
+                        continue
+                    ilvl = int(ilvl_raw)
+                    start_el = lvl.find("w:start", NS)
+                    fmt_el = lvl.find("w:numFmt", NS)
+                    txt_el = lvl.find("w:lvlText", NS)
+                    is_lgl = lvl.find("w:isLgl", NS) is not None
+                    start_val = int(_w_attr(start_el, "val") or "1") if start_el is not None and (_w_attr(start_el, "val") or "").lstrip("-").isdigit() else 1
+                    num_fmt = (_w_attr(fmt_el, "val") if fmt_el is not None else None) or "decimal"
+                    lvl_text = (_w_attr(txt_el, "val") if txt_el is not None else None) or f"%{ilvl + 1}."
+                    levels[ilvl] = {"start": start_val, "numFmt": num_fmt, "lvlText": lvl_text, "isLgl": is_lgl}
+                abstract_map[abs_id] = levels
+
+            for num_el in num_root.findall("w:num", NS):
+                num_id = _w_attr(num_el, "numId")
+                abs_ref = num_el.find("w:abstractNumId", NS)
+                abs_id = _w_attr(abs_ref, "val") if abs_ref is not None else None
+                if not num_id or not abs_id or abs_id not in abstract_map:
+                    continue
+                resolved = {lvl_idx: dict(cfg) for lvl_idx, cfg in abstract_map[abs_id].items()}
+                for override in num_el.findall("w:lvlOverride", NS):
+                    ilvl_raw = _w_attr(override, "ilvl")
+                    if ilvl_raw is None or not ilvl_raw.isdigit():
+                        continue
+                    ilvl = int(ilvl_raw)
+                    entry = dict(resolved.get(ilvl, {"start": 1, "numFmt": "decimal", "lvlText": f"%{ilvl + 1}."}))
+                    start_ovr = override.find("w:startOverride", NS)
+                    if start_ovr is not None and (_w_attr(start_ovr, "val") or "").lstrip("-").isdigit():
+                        entry["start"] = int(_w_attr(start_ovr, "val") or "1")
+                    lvl_ovr = override.find("w:lvl", NS)
+                    if lvl_ovr is not None:
+                        fmt_el = lvl_ovr.find("w:numFmt", NS)
+                        txt_el = lvl_ovr.find("w:lvlText", NS)
+                        if fmt_el is not None and _w_attr(fmt_el, "val"):
+                            entry["numFmt"] = _w_attr(fmt_el, "val")
+                        if txt_el is not None and _w_attr(txt_el, "val") is not None:
+                            entry["lvlText"] = _w_attr(txt_el, "val")
+                    resolved[ilvl] = entry
+                num_defs[num_id] = resolved
+        except (KeyError, ET.ParseError, ValueError):
+            pass
+
+    if "word/styles.xml" in zf.namelist():
+        try:
+            styles_root = ET.fromstring(zf.read("word/styles.xml"))
+            for style_el in styles_root.findall("w:style", NS):
+                style_id = _w_attr(style_el, "styleId")
+                if not style_id:
+                    continue
+                num_pr = style_el.find("w:pPr/w:numPr", NS)
+                if num_pr is None:
+                    continue
+                num_id_el = num_pr.find("w:numId", NS)
+                ilvl_el = num_pr.find("w:ilvl", NS)
+                num_id = _w_attr(num_id_el, "val") if num_id_el is not None else None
+                ilvl = int(_w_attr(ilvl_el, "val") or "0") if ilvl_el is not None and (_w_attr(ilvl_el, "val") or "").isdigit() else 0
+                if num_id and num_id != "0":
+                    style_num_map[style_id] = (num_id, ilvl)
+        except (KeyError, ET.ParseError, ValueError):
+            pass
+
+    return num_defs, style_num_map
+
+
+def _render_auto_number(
+    paragraph: ET.Element,
+    part_name: str,
+    num_defs: dict[str, dict[int, dict[str, object]]],
+    style_num_map: dict[str, tuple[str, int]],
+    counters: dict[tuple[str, str], dict[int, int]],
+) -> str | None:
+    if not num_defs:
+        return None
+    p_pr = paragraph.find("w:pPr", NS)
+    if p_pr is None:
+        return None
+    num_id: str | None = None
+    ilvl = 0
+    num_pr = p_pr.find("w:numPr", NS)
+    if num_pr is not None:
+        num_id_el = num_pr.find("w:numId", NS)
+        ilvl_el = num_pr.find("w:ilvl", NS)
+        num_id = _w_attr(num_id_el, "val") if num_id_el is not None else None
+        if ilvl_el is not None and (_w_attr(ilvl_el, "val") or "").isdigit():
+            ilvl = int(_w_attr(ilvl_el, "val") or "0")
+    else:
+        p_style = p_pr.find("w:pStyle", NS)
+        style_id = _w_attr(p_style, "val") if p_style is not None else None
+        if style_id and style_id in style_num_map:
+            num_id, ilvl = style_num_map[style_id]
+    if not num_id or num_id == "0" or num_id not in num_defs:
+        return None
+    levels = num_defs[num_id]
+    if ilvl not in levels:
+        return None
+
+    state = counters.setdefault((part_name, num_id), {})
+    for lvl_idx in range(ilvl):
+        if lvl_idx not in state and lvl_idx in levels:
+            state[lvl_idx] = int(levels[lvl_idx].get("start", 1))
+    if ilvl in state:
+        state[ilvl] += 1
+    else:
+        state[ilvl] = int(levels[ilvl].get("start", 1))
+    for deeper in [k for k in state if k > ilvl]:
+        del state[deeper]
+
+    lvl_cfg = levels[ilvl]
+    num_fmt = str(lvl_cfg.get("numFmt", "decimal"))
+    if num_fmt == "none":
+        return None
+    if num_fmt == "bullet":
+        return "•"
+    template = str(lvl_cfg.get("lvlText", f"%{ilvl + 1}."))
+    if not template:
+        return None
+
+    def replace_token(match: re.Match[str]) -> str:
+        ref_lvl = int(match.group(1)) - 1
+        ref_cfg = levels.get(ref_lvl, lvl_cfg)
+        ref_val = state.get(ref_lvl, int(ref_cfg.get("start", 1)))
+        effective_fmt = (
+            "decimal"
+            if (lvl_cfg.get("isLgl") or (ilvl > 0 and num_fmt == "decimal" and "." in template))
+            else str(ref_cfg.get("numFmt", "decimal"))
+        )
+        return _format_num_value(ref_val, effective_fmt)
+
+    rendered = re.sub(r"%([1-9])", replace_token, template).strip()
+    return rendered or None
+
+
+def _combine_auto_number(rendered: str, text: str) -> str:
+    if text.startswith(rendered):
+        return text
+    if rendered[-1] in {"、", "：", ":", "）"}:
+        return f"{rendered}{text}"
+    return f"{rendered} {text}"
+
+
+def _extract_tables_from_root(part_name: str, root: ET.Element) -> list[dict]:
+    tables: list[dict] = []
+    for tbl_idx, tbl in enumerate(root.findall(".//w:tbl", NS), start=1):
+        rows: list[list[str]] = []
+        max_cols = 0
+        for tr in tbl.findall("w:tr", NS):
+            row_cells: list[str] = []
+            for tc in tr.findall("w:tc", NS):
+                cell_paras = [_para_text(p) for p in tc.findall(".//w:p", NS)]
+                cell_text = " ".join(val for val in cell_paras if val).strip()
+                row_cells.append(cell_text)
+            if any(row_cells):
+                rows.append(row_cells)
+                max_cols = max(max_cols, len(row_cells))
+        if rows:
+            tables.append({
+                "source_part": part_name,
+                "table_index": tbl_idx,
+                "row_count": len(rows),
+                "col_count": max_cols,
+                "rows": rows,
+            })
+    return tables
+
+
 def extract_docx(path: Path, scope: str, high_volume_threshold: int = 500) -> dict:
     try:
         with zipfile.ZipFile(path) as zf:
@@ -90,6 +338,7 @@ def extract_docx(path: Path, scope: str, high_volume_threshold: int = 500) -> di
                     roots.append((part_name, ET.fromstring(zf.read(part_name))))
                 except (KeyError, ET.ParseError) as exc:
                     return _error(path, scope, f"Could not parse {part_name}: {exc}")
+            num_defs, style_num_map = _parse_numbering_and_styles(zf)
     except (OSError, zipfile.BadZipFile) as exc:
         return _error(path, scope, f"DOCX could not be opened: {exc}")
 
@@ -106,7 +355,7 @@ def extract_docx(path: Path, scope: str, high_volume_threshold: int = 500) -> di
                 if not revisions:
                     continue
 
-                grouped = {"inserted": [], "deleted": [], "moved_from": [], "moved_to": []}
+                grouped: dict[str, list[str]] = {"inserted": [], "deleted": [], "moved_from": [], "moved_to": []}
                 authors: list[str] = []
                 dates: list[str] = []
                 text_change_count = 0
@@ -180,18 +429,27 @@ def extract_docx(path: Path, scope: str, high_volume_threshold: int = 500) -> di
         return result
 
     paragraphs: list[dict] = []
+    tables: list[dict] = []
+    counters: dict[tuple[str, str], dict[int, int]] = {}
     global_index = 0
     for part_name, root in roots:
+        tables.extend(_extract_tables_from_root(part_name, root))
         for part_index, paragraph in enumerate(root.findall(".//w:p", NS), start=1):
             global_index += 1
-            text = _para_text(paragraph)
-            if text:
-                paragraphs.append({
-                    "paragraph": global_index,
-                    "part_paragraph": part_index,
-                    "source_part": part_name,
-                    "text": text,
-                })
+            raw_text = _para_text(paragraph)
+            if not raw_text:
+                continue
+            rendered_num = _render_auto_number(paragraph, part_name, num_defs, style_num_map, counters)
+            full_text = _combine_auto_number(rendered_num, raw_text) if rendered_num else raw_text
+            entry: dict[str, object] = {
+                "paragraph": global_index,
+                "part_paragraph": part_index,
+                "source_part": part_name,
+                "text": full_text,
+            }
+            if rendered_num:
+                entry["auto_number"] = rendered_num
+            paragraphs.append(entry)
     return {
         "file": str(path),
         "scope": scope,
@@ -199,7 +457,9 @@ def extract_docx(path: Path, scope: str, high_volume_threshold: int = 500) -> di
         "docx_parts": part_names,
         "paragraphs": paragraphs,
         "paragraph_count": len(paragraphs),
-        "text_char_count": sum(len(item["text"]) for item in paragraphs),
+        "tables": tables,
+        "table_count": len(tables),
+        "text_char_count": sum(len(str(item["text"])) for item in paragraphs),
     }
 
 
@@ -248,23 +508,40 @@ def extract_pdf(path: Path) -> dict:
         if pages:
             method = "pdftotext"
 
-    if not pages:
+    if not pages or not any(page.strip() for page in pages):
         try:
             logging.getLogger("pypdf").setLevel(logging.ERROR)
             from pypdf import PdfReader  # type: ignore
 
             reader = PdfReader(str(path))
-            pages = [(page.extract_text() or "") for page in reader.pages]
-            method = "pypdf"
+            pypdf_pages = [(page.extract_text() or "") for page in reader.pages]
+            if pypdf_pages and (not pages or any(page.strip() for page in pypdf_pages)):
+                pages = pypdf_pages
+                method = "pypdf"
         except Exception as exc:  # pragma: no cover - environment dependent
             errors.append(str(exc))
-            return _error(path, "full", f"PDF text extraction failed; use OCR or manual review: {'; '.join(errors)}")
+
+    if not pages or not any(page.strip() for page in pages):
+        try:
+            import fitz  # type: ignore
+
+            with fitz.open(str(path)) as doc:
+                fitz_pages = [(page.get_text("text") or "") for page in doc]
+            if fitz_pages and (not pages or any(page.strip() for page in fitz_pages)):
+                pages = fitz_pages
+                method = "pymupdf"
+        except Exception as exc:  # pragma: no cover - environment dependent
+            if not pages:
+                errors.append(str(exc))
+
+    if not pages and errors:
+        return _error(path, "full", f"PDF text extraction failed; use OCR or manual review: {'; '.join(errors)}")
 
     paragraphs = _paragraphs_from_pages(pages)
     result = {
         "file": str(path),
         "scope": "full",
-        "method": method,
+        "method": method or "pdf-empty",
         "page_count": len(pages),
         "paragraphs": paragraphs,
         "paragraph_count": len(paragraphs),

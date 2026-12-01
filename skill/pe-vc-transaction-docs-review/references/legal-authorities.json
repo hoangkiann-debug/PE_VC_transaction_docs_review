@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_verified": "2026-07-13",
+  "last_verified": "2026-12-01",
   "freshness_rule": "Re-check official sources before a high-stakes legal conclusion if this file is older than 90 days or the matter suggests a later amendment, interpretation, or case rule.",
   "official_domain_allowlist": [
     "npc.gov.cn",
@@ -14,16 +14,20 @@
     "sasac.gov.cn",
     "nfra.gov.cn",
     "samr.gov.cn",
-    "cac.gov.cn"
+    "cac.gov.cn",
+    "csrc.gov.cn",
+    "chinatax.gov.cn"
   ],
   "coverage_topics": [
     "company law and registered capital",
     "contract validity and interpretation",
     "valuation adjustment and redemption",
     "private fund VAM policy monitoring",
+    "domestic and overseas IPO and VAM cleanup",
     "arbitration",
     "foreign investment access and security review",
     "round-trip investment and foreign exchange registration",
+    "indirect offshore transfer tax and ESOP FX",
     "outbound investment and cross-border funding",
     "state-owned asset transaction constraints",
     "regulated insurance investor",
@@ -46,10 +50,15 @@
     "valuation adjustment and redemption": [
       "prc-company-law-2023",
       "ninth-minutes-2019",
-      "spc-fada-redemption-exercise-period-2024"
+      "spc-fada-redemption-exercise-period-2024",
+      "csrc-ipo-guideline-no4-vam-2023"
     ],
     "private fund VAM policy monitoring": [
       "private-fund-high-quality-guidance-2026"
+    ],
+    "domestic and overseas IPO and VAM cleanup": [
+      "csrc-overseas-listing-trial-measures-2023",
+      "csrc-ipo-guideline-no4-vam-2023"
     ],
     "arbitration": [
       "prc-arbitration-law-2025"
@@ -62,14 +71,21 @@
     ],
     "round-trip investment and foreign exchange registration": [
       "safe-circular-37-2014",
-      "safe-cross-border-investment-reform-2025"
+      "safe-cross-border-investment-reform-2025",
+      "safe-esop-circular-7-2012"
+    ],
+    "indirect offshore transfer tax and ESOP FX": [
+      "sat-indirect-transfer-bulletin-7-2015",
+      "safe-esop-circular-7-2012"
     ],
     "outbound investment and cross-border funding": [
       "outbound-investment-regulation-2026",
       "safe-cross-border-investment-reform-2025"
     ],
     "state-owned asset transaction constraints": [
-      "state-owned-asset-transaction-rules-2025"
+      "state-owned-asset-supervision-measures-2016",
+      "state-owned-asset-transaction-rules-2025",
+      "government-investment-fund-guidance-2025"
     ],
     "regulated insurance investor": [
       "insurance-major-equity-investment-2025"
@@ -97,24 +113,29 @@
       "status": "effective",
       "promulgated_date": "2023-12-29",
       "effective_date": "2024-07-01",
-      "official_url": "https://www.npc.gov.cn/npc/c2/c30834/202312/t20231229_433999.html",
-      "aliases": ["公司法", "新公司法", "Company Law", "出资", "失权", "减资", "优先认购", "优先购买", "知情权", "会计账簿", "会计凭证", "利润分配"],
-      "topics": ["registered capital", "capital contribution", "shareholder forfeiture", "equity transfer", "capital reduction", "preemptive right", "information rights", "profit distribution"],
+      "official_url": "https://www.gov.cn/yaowen/liebiao/202312/content_6923395.htm",
+      "aliases": ["公司法", "新公司法", "Company Law", "出资", "失权", "减资", "优先认购", "优先购买", "知情权", "会计账簿", "会计凭证", "利润分配", "类别股", "审计委员会", "职工董事", "法定代表人", "横向人格否认"],
+      "topics": ["registered capital", "capital contribution", "shareholder forfeiture", "equity transfer", "capital reduction", "preemptive right", "information rights", "profit distribution", "class shares", "corporate governance", "liquidation"],
       "provisions": [
-        {"article": "47", "proposition": "有限责任公司股东原则上应按章程自公司成立之日起五年内缴足认缴出资。"},
-        {"article": "51", "proposition": "董事会应核查出资情况；发现逾期出资时，公司应发出书面催缴书。"},
-        {"article": "52", "proposition": "催缴宽限期不得少于六十日；届满仍不出资时，经董事会决议可发出书面失权通知，并应处理失权股权。"},
-        {"article": "54", "proposition": "公司不能清偿到期债务时，公司或到期债权人可要求未届期股东提前缴纳出资。"},
+        {"article": "10, 35", "proposition": "公司的法定代表人由代表公司执行公司事务的董事或者经理担任；担任法定代表人的董事或经理辞任的，视为同时辞去法定代表人，公司应在三十日内确定新的法定代表人；变更法定代表人的申请书由变更后的法定代表人签署。"},
+        {"article": "23", "proposition": "股东滥用公司法人独立地位和股东有限责任逃避债务、严重损害公司债权人利益的承担连带责任；利用其控制的两个以上公司实施该行为的，各公司对任一公司的债务承担连带责任；一人公司股东不能证明财产独立的承担连带责任。"},
+        {"article": "47, 50", "proposition": "有限责任公司股东原则上应按章程自公司成立之日起五年内缴足认缴出资；设立时股东未按章程实际缴纳出资或非货币出资实际价额显著偏低的，设立时的其他股东与该股东在出资不足范围内承担连带责任。"},
+        {"article": "51-52", "proposition": "董事会应核查出资情况并由公司发出书面催缴书，未及时履行义务给公司造成损失的，负有责任的董事承担赔偿责任；催缴宽限期不得少于六十日，届满仍未出资的可经董事会决议发出书面失权通知；失权股权六个月内未转让或注销的，由公司其他股东按照其出资比例足额缴纳相应出资。"},
+        {"article": "54", "proposition": "公司不能清偿到期债务时，公司或已到期债权的债权人有权要求已认缴出资但未届出资期限的股东提前缴纳出资。"},
         {"article": "57", "proposition": "有限责任公司股东可查阅、复制法定公司文件和财务会计报告，并可书面说明目的后要求查阅会计账簿、会计凭证；可委托会计师事务所、律师事务所等中介机构进行，但须遵守国家秘密、商业秘密、个人隐私和个人信息保护要求。"},
-        {"article": "84", "proposition": "有限责任公司对外转股应书面通知其他股东交易条件，其他股东在同等条件下享有法定优先购买权，章程另有规定的从其规定。"},
-        {"article": "88", "proposition": "未届期股权转让与逾期/瑕疵出资股权转让适用不同的受让人、转让人责任规则。"},
-        {"article": "210-212", "proposition": "公司须先弥补亏损、提取公积金后依法分配利润；违法分配可能触发返还和赔偿责任；股东会作出利润分配决议后，董事会应在六个月内完成分配。"},
-        {"article": "224", "proposition": "公司减资需编制资产负债表及财产清单，并履行股东会决议、债权人通知和公告程序；非同比减资需满足法定或约定例外。"},
-        {"article": "226", "proposition": "违法减资可能触发返还资金、恢复出资及相关责任人员赔偿责任。"},
-        {"article": "227", "proposition": "有限责任公司增资时，股东原则上按实缴出资比例享有优先认缴权，全体股东另有约定的除外。"}
+        {"article": "68-69, 121", "proposition": "职工人数三百人以上的公司，除依法设监事会并有公司职工代表外，董事会成员中应当有公司职工代表；公司可按章程在董事会中设置由董事组成的审计委员会行使监事会职权、不设监事会或监事（股份有限公司审计委员会成员为三名以上且过半数不得兼任除董事外的其他职务）。"},
+        {"article": "71, 120", "proposition": "股东会可以决议解任董事，决议作出之日解任生效；无正当理由在任期届满前解任董事的，该董事可以要求公司予以赔偿。"},
+        {"article": "84", "proposition": "有限责任公司对外转股应书面通知其他股东转让股权的数量、价格、支付方式和期限等事项，其他股东在同等条件下享有优先购买权；公司章程对股权转让另有规定的，从其规定。"},
+        {"article": "88", "proposition": "未届出资期限股权转让由受让人承担缴纳义务，受让人未按期足额缴纳的转让人承担补充责任；未按期出资或非货币出资瑕疵股权转让的，转让人与受让人在出资不足范围内承担连带责任（受让人不知道且不应当知道的由转让人承担）。"},
+        {"article": "98", "proposition": "股份有限公司发起人应当在公司成立前按照其认购的股份全额缴纳股款（不适用五年认缴制）。"},
+        {"article": "144-146", "proposition": "股份有限公司可按章程规定发行优先或劣后分配利润/剩余财产、特别表决权、转让受限等类别股，章程应载明分配顺序、表决权数、转让限制和中小股东保护措施；可能影响类别股股东权利的法定事项还须经出席类别股股东会议所持表决权三分之二以上通过。"},
+        {"article": "210-212, 214", "proposition": "公司须先弥补亏损、提取公积金后依法分配利润；公积金弥补亏损应先使用任意公积金和法定公积金，仍不能弥补的可按规定使用资本公积金；股东会作出利润分配决议后董事会应在六个月内完成分配。"},
+        {"article": "224, 226", "proposition": "公司减资需编制资产负债表及财产清单并履行决议、十日内通知债权人及三十日内公告程序；非同比（定向）减资须满足法律另有规定、有限责任公司全体股东另有约定或股份有限公司章程另有规定；违法减资须退还资金、恢复原状并由负有责任的股东及董监高承担赔偿责任。"},
+        {"article": "227", "proposition": "有限责任公司增资时，股东在同等条件下有权优先按照实缴的出资比例认缴出资；全体股东约定不按照出资比例优先认缴出资的除外。"},
+        {"article": "236", "proposition": "公司清算清偿法定费用、税款和债务后的剩余财产，有限责任公司按照股东的出资比例分配，股份有限公司按照股东持有的股份比例分配（有限责任公司未设类别股制度，清算优先经济效果通常需结合股东间合同再分配或股份有限公司类别股路径设计）。"}
       ],
-      "review_use": "用于境内人民币项目的出资期限、催缴失权、未缴出资股权转让、增资优先权、公司回购/定向减资实施路径、股东知情权、利润分配和章程一致性审查。",
-      "caveat": "具体适用仍需结合公司设立时间、事实发生时间、公司类型、章程和配套规定。"
+      "review_use": "用于境内人民币项目的出资期限（区分有限责任公司五年认缴与股份有限公司全额实缴）、催缴失权及其他股东按比例补缴风险、未缴出资转股、公司回购与定向减资一致同意要求、股份有限公司类别股与有限责任公司清算分配衔接、审计委员会与职工董事设置、法定代表人辞任与董事解任赔偿、股东知情权和利润分配审查。",
+      "caveat": "具体适用仍需结合公司设立时间、事实发生时间、公司类型（有限责任公司与股份有限公司规则存在重大差异）、章程和配套规定。"
     },
     {
       "id": "registered-capital-regulation-2024",
@@ -123,15 +144,16 @@
       "status": "effective",
       "promulgated_date": "2024-07-01",
       "effective_date": "2024-07-01",
-      "official_url": "https://xzfg.moj.gov.cn/mobile/law/detail?LawID=1727",
-      "aliases": ["注册资本过渡期", "出资过渡期", "国务院令第784号", "存量公司出资期限"],
-      "topics": ["registered capital transition", "pre-existing companies", "public disclosure"],
+      "official_url": "https://www.gov.cn/zhengce/content/202407/content_6960376.htm",
+      "aliases": ["注册资本过渡期", "出资过渡期", "国务院令第784号", "存量公司出资期限", "2027年6月30日"],
+      "topics": ["registered capital transition", "pre-existing companies", "joint stock company paid-in deadline", "public disclosure"],
       "provisions": [
-        {"article": "2", "proposition": "2024年6月30日前设立的有限责任公司，剩余认缴期限自2027年7月1日起超过五年的，原则上应在2027年6月30日前调整至五年内并写入章程。"},
-        {"article": "4", "proposition": "调整认缴/实缴出资额、方式和期限等信息后，应在法定期限内通过国家企业信用信息公示系统公示。"}
+        {"article": "2", "proposition": "2024年6月30日前登记设立的有限责任公司，剩余认缴出资期限自2027年7月1日起超过五年的，应在2027年6月30日前调整至五年内并记载于章程；存量股份有限公司的发起人应当在2027年6月30日前按照其认购的股份全额缴纳股款。"},
+        {"article": "3", "proposition": "公司出资期限、注册资本明显异常违背真实性、合理性原则的，登记机关可依法要求及时调整。"},
+        {"article": "4", "proposition": "公司调整股东认缴和实缴的出资额、出资方式、出资期限或发起人认购股份数等，应自相关信息产生之日起二十个工作日内通过国家企业信用信息公示系统公示。"}
       ],
-      "review_use": "用于存量境内公司的出资期限、章程修订、交割后整改和信息公示条件审查。",
-      "caveat": "核对公司设立日期、剩余认缴期限及是否存在国家利益或重大公共利益例外。"
+      "review_use": "用于存量境内有限责任公司及股份有限公司（特别是拟股改或已股改主体）2027年6月30日过渡期节点、章程修订、交割先决条件和二十个工作日公示义务审查。",
+      "caveat": "核对公司设立日期、企业组织形式（有限公司还是股份公司）、剩余认缴期限及是否存在国家利益或重大公共利益例外。"
     },
     {
       "id": "company-law-temporal-effect-2024",
@@ -140,7 +162,7 @@
       "status": "effective",
       "promulgated_date": "2024-06-29",
       "effective_date": "2024-07-01",
-      "official_url": "https://gongbao.court.gov.cn/Details/868bf0fa625bd6082ab7595fe06fcc.html",
+      "official_url": "https://www.court.gov.cn/fabu/xiangqing/436481.html",
       "aliases": ["公司法时间效力", "溯及力", "法释2024 7号"],
       "topics": ["temporal effect", "retroactivity", "equity transfer"],
       "provisions": [
@@ -156,7 +178,7 @@
       "status": "effective",
       "promulgated_date": "2024-12-24",
       "effective_date": "2024-12-24",
-      "official_url": "https://gongbao.court.gov.cn/Details/152baf720b035b778662af0e0a8bd0.html",
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/450831.html",
       "aliases": ["第八十八条不溯及", "未届期股权转让", "法释2024 15号", "前手股东责任"],
       "topics": ["unpaid capital equity transfer", "non-retroactivity", "transferor liability"],
       "provisions": [
@@ -172,7 +194,7 @@
       "status": "effective",
       "promulgated_date": "2025-09-12",
       "effective_date": "2026-03-01",
-      "official_url": "https://www.npc.gov.cn/npc/c2/c30834/202509/t20250912_447762.html",
+      "official_url": "https://flk.npc.gov.cn/detail?id=58d7569a322b4eca9b22feaa4f5d7d4f",
       "aliases": ["仲裁法", "新仲裁法", "arbitration law", "仲裁地", "保全", "在线仲裁"],
       "topics": ["arbitration agreement", "seat of arbitration", "interim measures", "online arbitration", "foreign-related arbitration"],
       "provisions": [
@@ -228,8 +250,8 @@
       "status": "effective guidance",
       "promulgated_date": "2026-06-03",
       "effective_date": "2026-06-03",
-      "last_verified": "2026-08-04",
-      "official_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=106174",
+      "last_verified": "2026-12-01",
+      "official_url": "https://www.gov.cn/zhengce/content/202606/content_7071204.htm",
       "aliases": ["国办函2026 54号", "私募基金高质量发展", "私募基金对赌协议", "对赌协议制度安排"],
       "topics": ["private fund regulation", "valuation adjustment policy", "future implementing rules", "horizon monitoring"],
       "provisions": [
@@ -239,19 +261,54 @@
       "caveat": "这是方向性、基础性政策文件，不是私募基金对赌协议的详细操作规则；不得从后续立规任务推导出当前条款当然无效、当然有效或必须采用某种写法。"
     },
     {
+      "id": "csrc-overseas-listing-trial-measures-2023",
+      "title": "境内企业境外发行证券和上市管理试行办法",
+      "authority_level": "departmental rule",
+      "status": "effective",
+      "promulgated_date": "2023-02-17",
+      "effective_date": "2023-03-31",
+      "official_url": "https://www.csrc.gov.cn/csrc/c101954/c7124478/content.shtml",
+      "aliases": ["境外上市试行办法", "证监会公告2023 43号", "境外上市备案", "间接境外上市", "VIE备案"],
+      "topics": ["overseas listing", "CSRC filing", "VIE structure", "special shareholder rights", "red-chip IPO"],
+      "provisions": [
+        {"article": "1-2, 15", "proposition": "境内企业直接或间接（包括红筹直持及协议控制/VIE架构）在境外发行上市统一纳入中国证监会备案管理。"},
+        {"article": "8", "proposition": "明确法律法规禁止上市融资、危害国家安全、控股股东或实控人近三年特定刑事犯罪、重大违法违规或权属重大争议等不得境外发行上市的负面情形。"},
+        {"article": "13-16及配套1号/2号指引", "proposition": "发行人应在境外提交发行上市申请文件后三个工作日内向中国证监会备案；境内法律意见书须专项核查并说明特殊股东权利安排、股份特殊约定、协议控制架构合规性及股东穿透情况。"}
+      ],
+      "review_use": "用于红筹直持、VIE架构及未来拟赴港/赴美上市项目的合格上市（QIPO）定义、中国证监会备案配合义务、负面清单陈述保证及特殊股东权利终止/恢复条款审查。",
+      "caveat": "须同时结合境外上市地交易所规则（如联交所对上市前投资及对赌/优先权终止的具体指引）与行业主管部门前置监管意见核验。"
+    },
+    {
+      "id": "csrc-ipo-guideline-no4-vam-2023",
+      "title": "监管规则适用指引——发行类第4号",
+      "authority_level": "departmental normative document",
+      "status": "effective",
+      "promulgated_date": "2023-02-17",
+      "effective_date": "2023-02-17",
+      "official_url": "https://www.csrc.gov.cn/csrc/c101802/c7118238/content.shtml",
+      "aliases": ["发行类第4号", "4-3对赌协议", "A股IPO对赌清理", "自始无效", "特殊股东权利终止"],
+      "topics": ["A-share IPO", "VAM cleanup", "special shareholder rights termination", "financial liability accounting"],
+      "provisions": [
+        {"article": "4-3 对赌协议", "proposition": "核查发行人是否为当事人、控制权是否可能变化、是否与市值挂钩，以及是否严重影响持续经营或投资者权益。出现相关情形，由保荐机构、发行人律师及申报会计师论证股权稳定性和会计处理等实质要求；不能满足要求的安排原则上在申报前清理。"},
+        {"article": "4-3 解除与会计处理", "proposition": "解除安排约定回售责任“自始无效”的，以签约日区分：在财务报告出具日前签约，报告期内相关投资款可列权益；出具日后签约，需补签约后最新一期经审计财务报告。未作追溯约定，终止前按金融工具核算，不能仅凭该条直接定为金融负债。"}
+      ],
+      "review_use": "用于境内人民币融资及Pre-IPO轮次的特殊股东权利终止时点（申报前终止 vs 受理/撤回/被否后恢复）、目标公司退出对赌主体、“自始无效”表述与财务报表负债重分类风险审查。",
+      "caveat": "A股审核实践对附条件自动恢复条款（尤其是涉及发行人自身责任或影响股权清晰稳定的恢复条款）审查极严；应结合拟申报板块最新审核问答核验。"
+    },
+    {
       "id": "company-law-interpretation-draft-2025",
       "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的解释（征求意见稿）",
       "authority_level": "draft judicial interpretation",
       "status": "draft - nonbinding",
       "promulgated_date": "2025-09-30",
       "effective_date": null,
-      "last_verified": "2026-08-04",
+      "last_verified": "2026-12-01",
       "official_url": "https://www.court.gov.cn/zixun/xiangqing/477881.html",
       "aliases": ["公司法司法解释征求意见稿", "公司法解释草案", "对赌条款征求意见稿"],
       "topics": ["company law interpretation", "valuation adjustment", "corporate disputes"],
       "provisions": [],
       "review_use": "仅可作为可能裁判方向和谈判风险背景，不可作为现行有效规则输出。",
-      "caveat": "截至2026-08-04，官方公开页面仍标示为征求意见稿；使用前必须再次核验是否已正式发布。"
+      "caveat": "截至2026-12-01，官方公开页面仍标示为征求意见稿；使用前必须再次核验是否已正式发布。"
     },
     {
       "id": "prc-civil-code-2020",
@@ -279,14 +336,15 @@
       "status": "effective",
       "promulgated_date": "2023-12-04",
       "effective_date": "2023-12-05",
-      "official_url": "https://gongbao.court.gov.cn/Details/f4722cf61c92a585f04b2ecd334f5b.html",
-      "aliases": ["合同编通则司法解释", "法释2023 13号", "合同解释", "强制性规定"],
+      "official_url": "https://www.court.gov.cn/fabu/xiangqing/419382.html",
+      "aliases": ["合同编通则司法解释", "法释2023 13号", "合同解释", "强制性规定", "违约金调整"],
       "topics": ["contract interpretation", "contract formation", "mandatory provisions", "authority", "damages"],
       "provisions": [
         {"article": "1", "proposition": "解释合同条款应结合通常含义、相关条款、合同性质目的、习惯、诚信原则、磋商及履行行为等因素。"},
-        {"article": "18", "proposition": "判断违反含有应当、必须或不得表述的规则是否影响合同效力，应结合该规则设定的民事法律后果，不能机械认定无效。"}
+        {"article": "16, 18", "proposition": "判断违反强制性规定是否导致合同无效，应结合规范对象、立法目的及该规定设定的民事法律后果综合认定，不能仅凭条文含“应当”“必须”“不得”机械认定无效。"},
+        {"article": "65", "proposition": "约定的违约金超过造成损失的百分之三十的，一般可以认定为过分高于造成的损失，当事人主张约定的违约金过分高于损失请求适当减少的，应综合合同履行情况、当事人的过错程度及预期利益等因素衡量。"}
       ],
-      "review_use": "用于解释交易文件冲突、完整协议条款、监管性规则对合同效力的影响及违约损失问题。",
+      "review_use": "用于解释交易文件冲突、完整协议条款、监管性规则对合同效力的影响，以及回购价款叠加高额复利与逾期违约金的司法调减风险评估。",
       "caveat": "应结合具体争议事实、民法典时间效力及公司法等特别规则，不替代交易实施所需审批、登记或资本程序。"
     },
     {
@@ -296,7 +354,7 @@
       "status": "effective",
       "promulgated_date": "2019-03-15",
       "effective_date": "2020-01-01",
-      "official_url": "https://www.npc.gov.cn/zgrdw/pc/13_2/2019-03/15/content_2083830.htm",
+      "official_url": "https://flk.npc.gov.cn/detail?id=ff8080816f135f46016f1d5318af145e",
       "aliases": ["外商投资法", "外资准入", "负面清单", "外商投资信息报告"],
       "topics": ["foreign investment", "negative list", "national treatment", "security review"],
       "provisions": [
@@ -376,6 +434,40 @@
       "caveat": "应同时核对现行资本项目外汇业务指引、银行办理口径、补登记可行性和具体持股链条。"
     },
     {
+      "id": "safe-esop-circular-7-2012",
+      "title": "国家外汇管理局关于境内个人参与境外上市公司股权激励计划外汇管理有关问题的通知",
+      "authority_level": "departmental normative document",
+      "status": "effective",
+      "promulgated_date": "2012-02-15",
+      "effective_date": "2012-02-15",
+      "official_url": "https://www.safe.gov.cn/safe/2012/0316/5574.html",
+      "aliases": ["7号文", "汇发2012 7号", "境外上市公司股权激励", "境外ESOP外汇登记"],
+      "topics": ["offshore ESOP", "SAFE registration", "PRC employee options", "post-IPO FX"],
+      "provisions": [
+        {"article": "1-3", "proposition": "参与同一项境外上市公司股权激励计划的境内个人，应通过所属境内公司集中委托一家境内代理机构统一办理外汇登记、账户开立及资金划转汇兑手续。"}
+      ],
+      "review_use": "用于红筹/境外架构员工期权与限制性股份计划审查，区分上市前境内居民特殊目的公司37号文登记/非上市期权行权限制与境外上市后7号文集中外汇登记衔接。",
+      "caveat": "7号文直接适用于境外已上市公司股权激励计划；未上市红筹公司向境内员工授予期权在上市前行权时，仍需结合37号文及经办银行口径核验。"
+    },
+    {
+      "id": "sat-indirect-transfer-bulletin-7-2015",
+      "title": "国家税务总局关于非居民企业间接转让财产企业所得税若干问题的公告",
+      "authority_level": "departmental normative document",
+      "status": "effective",
+      "promulgated_date": "2015-02-03",
+      "effective_date": "2015-02-03",
+      "official_url": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194515/content.html",
+      "aliases": ["7号公告", "国家税务总局公告2015年第7号", "间接转让", "非居民企业间接股权转让", "Bulletin 7"],
+      "topics": ["indirect offshore transfer", "PRC enterprise income tax", "withholding", "tax indemnity"],
+      "provisions": [
+        {"article": "1, 3-4", "proposition": "非居民企业通过实施不具有合理商业目的的安排间接转让中国居民企业股权等应税财产规避企业所得税纳税义务的，可被重新定性为直接转让中国应税财产。"},
+        {"article": "5-6", "proposition": "规定公开市场买卖、适用税收协定豁免及符合特定股权关系、股份支付对价且无税收协定套利等集团内部重组安全港情形。"},
+        {"article": "8-10", "proposition": "第九条允许交易双方及相关中国居民企业自愿报告，并非每笔交易都必须备案。第十条规定按税务机关要求提供资料；涉及应税间接转让不动产或股权的，直接负有价款支付义务的一方依法扣缴，未扣或不足额时转让方按现行规定自行申报缴税。"}
+      ],
+      "review_use": "用于红筹/美元架构老股转让、境外回购、领售权（Drag-Along）退出及并购交易中的7号公告自愿报告与法定扣缴、申报缴税义务、价款预提/托管机制、税金承担与税务专项赔偿条款审查。",
+      "caveat": "第八条第二款已由2017年第37号公告废止，不沿用原转让方七日自行申报期限；第十三条亦已废止。扣缴与自行申报依企业所得税法及现行征管规定判断。"
+    },
+    {
       "id": "safe-cross-border-investment-reform-2025",
       "title": "国家外汇管理局关于深化跨境投融资外汇管理改革有关事宜的通知",
       "authority_level": "departmental normative document",
@@ -400,7 +492,7 @@
       "status": "effective",
       "promulgated_date": "2026-05-05",
       "effective_date": "2026-07-01",
-      "official_url": "https://er.mofcom.gov.cn/zcfg/art/2026/art_d40e7473d4ec4bb8b917e97cab4e2591.html",
+      "official_url": "https://www.gov.cn/zhengce/content/202606/content_7070755.htm",
       "aliases": ["国务院关于对外投资的规定", "国务院令第837号", "境外投资", "ODI", "境外投资安全审查"],
       "topics": ["outbound investment", "ODI procedures", "outbound investment security review", "cross-border funding"],
       "provisions": [
@@ -413,13 +505,31 @@
       "caveat": "本规定建立统领框架，不替代发改、商务、外汇、国资、出口管制、数据和行业专项程序；居民个人具体管理办法仍需核验。"
     },
     {
+      "id": "state-owned-asset-supervision-measures-2016",
+      "title": "企业国有资产交易监督管理办法",
+      "authority_level": "departmental rule",
+      "status": "effective",
+      "promulgated_date": "2016-06-24",
+      "effective_date": "2016-06-24",
+      "official_url": "https://www.sasac.gov.cn/n2588035/n22302962/n22302967/c22692566/content.html",
+      "aliases": ["32号令", "国资委财政部令第32号", "进场交易", "非公开协议增资", "非公开协议转让", "国资评估备案"],
+      "topics": ["state-owned asset transaction", "property exchange", "non-public agreement", "asset appraisal"],
+      "provisions": [
+        {"article": "3-4, 12-13", "proposition": "国有及国有控股、国有实际控制企业的产权转让、增资和重大资产转让原则上应在依法设立的产权交易机构公开进行；依法须资产评估的，转让价格或增资对价应以经核准或备案的评估结果为基础确定。"},
+        {"article": "31-32", "proposition": "仅涉及关系国家安全/国民经济命脉重组整合或同一国家出资企业及其各级控股/实控企业内部重组整合等法定情形并经规定层级批准或审议决策的，方可采取非公开协议转让方式。"},
+        {"article": "38, 45-46", "proposition": "企业增资原则上公开征集投资方并开展审计评估；仅因国有资本布局调整、建立战略合作伙伴或利益共同体（经同级国资监管机构批准），或国家出资企业内部参与、债转股、原股东增资（经国家出资企业审议决策）等法定情形方可采取非公开协议增资。"}
+      ],
+      "review_use": "用于国资控股/实控目标公司融资及国资股东老股转让、回购退出、领售跟售时的进场挂牌义务、非公开协议交易法定豁免边界和资产评估核准备案先决条件审查。",
+      "caveat": "须先按第四条核定交易主体是否属于国有及国有控股、国有实际控制企业（国有参股小股东及有限合伙型基金份额通常适用专门国资参股或基金监管规则，不应简单等同）。"
+    },
+    {
       "id": "state-owned-asset-transaction-rules-2025",
       "title": "企业国有资产交易操作规则",
       "authority_level": "departmental normative document",
       "status": "effective",
       "promulgated_date": "2025-02-18",
       "effective_date": "2025-02-18",
-      "official_url": "https://wap.sasac.gov.cn/n2588030/n2588944/c32955553/content.html",
+      "official_url": "https://app.www.gov.cn/govdata/gov/202503/04/525044/article.html",
       "aliases": ["国资发产权规2025 17号", "企业国有资产交易操作规则", "国企增资", "国资产权转让", "回购禁止"],
       "topics": ["state-owned asset transaction", "capital increase", "property exchange", "buyback prohibition", "appraisal"],
       "provisions": [
@@ -430,6 +540,24 @@
       ],
       "review_use": "用于识别公开进场国资产权转让或增资的文件边界，核对公告/遴选结果/协议一致性、审批评估、实缴、治理及禁止条款。",
       "caveat": "不得把规则对公开进场交易的限制机械扩张至所有国资参与交易；非公开协议交易和有限合伙份额等应另行核验适用规则与审批口径。"
+    },
+    {
+      "id": "government-investment-fund-guidance-2025",
+      "title": "国务院办公厅关于促进政府投资基金高质量发展的指导意见",
+      "authority_level": "State Council General Office normative policy document",
+      "status": "effective guidance",
+      "promulgated_date": "2025-01-07",
+      "effective_date": "2025-01-07",
+      "official_url": "https://www.gov.cn/zhengce/zhengceku/202501/content_6996730.htm",
+      "aliases": ["国办发2025 1号", "政府投资基金", "引导基金", "返投比例", "注册地限制", "迁址落户"],
+      "topics": ["government investment fund", "reinvestment ratio", "domicile requirement", "state-backed exit", "implicit local debt"],
+      "provisions": [
+        {"article": "第（六）、（十二）项", "proposition": "区分创业投资类与产业投资类基金实施差异化管理，适当延长绩效评价周期，规范运作管理并防止偏离政策目标、与民争利。"},
+        {"article": "第（十七）项", "proposition": "落实全国统一大市场要求，不以招商引资为目的设立政府投资基金，鼓励取消政府投资基金及管理人注册地限制，优化政府出资比例调整机制，鼓励降低或取消返投比例。"},
+        {"article": "第（十八）、（二十一）项", "proposition": "政府出资退出应按章程或合伙协议约定条件退出，无约定的依法依规评估并采取市场化方式确定转让价格；严禁地方政府违法违规举债融资出资、新增地方政府隐性债务或强制国企、金融机构出资垫资。"}
+      ],
+      "review_use": "用于政府引导基金、地方国资基金参与融资时的返投计算口径、迁址/落户承诺及违约触发回购条款、章程/协议预设退出定价机制（避免无约定触发强制评估挂牌障碍）和名股实债边界审查。",
+      "caveat": "属于国务院办公厅指导意见，具体地方政府投资基金管理办法、出资协议及国资监管批复要求仍需逐案核验，不得直接据此断言既有返投或迁址承诺当然无效。"
     },
     {
       "id": "insurance-major-equity-investment-2025",
@@ -508,7 +636,7 @@
       "status": "effective",
       "promulgated_date": "2021-06-10",
       "effective_date": "2021-09-01",
-      "official_url": "https://www.npc.gov.cn/npc/c2/c30834/202106/t20210610_311888.html",
+      "official_url": "https://flk.npc.gov.cn/detail?id=ff80818179f5e0800179f885c7e70392",
       "aliases": ["数据安全法", "重要数据", "数据分类分级", "数据出境"],
       "topics": ["data security", "important data", "data classification", "cross-border data"],
       "provisions": [
@@ -525,7 +653,7 @@
       "status": "effective",
       "promulgated_date": "2024-09-24",
       "effective_date": "2025-01-01",
-      "official_url": "https://app.www.gov.cn/govdata/gov/202409/30/520076/article.html",
+      "official_url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
       "aliases": ["网络数据安全管理条例", "国令第790号", "网络数据", "重要数据"],
       "topics": ["network data", "personal information", "important data", "processor obligations"],
       "provisions": [

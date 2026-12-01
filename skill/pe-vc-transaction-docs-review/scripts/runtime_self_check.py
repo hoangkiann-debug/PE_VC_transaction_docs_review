@@ -11,6 +11,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from ocr_pdf_macos import find_pdftoppm
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MIN_PYTHON = (3, 9)
@@ -27,46 +29,44 @@ def module_available(name: str) -> bool:
         return False
 
 
-def load_json(path: Path) -> tuple[bool, str]:
+def load_json(path: Path) -> tuple[bool, str, dict[str, object]]:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        return False, f"{type(exc).__name__}: {exc}"
+        return False, f"{type(exc).__name__}: {exc}", {}
     if not isinstance(payload, dict):
-        return False, "top-level JSON value must be an object"
-    return True, "ok"
+        return False, "top-level JSON value must be an object", {}
+    return True, "ok", payload
 
 
 def build_report() -> dict[str, object]:
     python_ready = sys.version_info >= MIN_PYTHON
     data_checks = {}
+    is_public_profile = False
     for path in CORE_JSON:
-        ok, detail = load_json(path)
+        ok, detail, payload = load_json(path)
         data_checks[str(path.relative_to(ROOT))] = {"ready": ok, "detail": detail}
+        if path.name == "benchmark-data.json" and payload.get("distribution_profile") == "public":
+            is_public_profile = True
 
-    optional = {
+    pdftoppm = find_pdftoppm()
+    optional: dict[str, dict[str, object]] = {
         "word_comments": {
             "ready": module_available("lxml"),
             "requires": ["lxml"],
-            "fallback": "produce a comment plan instead of native Word comments",
-            "fallback_zh": "改为生成完整批注计划，不影响问题清单",
-        },
-        "blind_evaluation": {
-            "ready": all(module_available(name) for name in ("docx", "lxml", "PIL")),
-            "requires": ["python-docx", "lxml", "Pillow"],
-            "fallback": "skip synthetic document rendering; core review remains available",
-            "fallback_zh": "跳过模拟文档渲染，核心审阅仍可使用",
+            "fallback": "produce a comment/redline plan instead of native Word comments or Track Changes",
+            "fallback_zh": "改为生成完整批注或修订计划，不影响问题清单",
         },
         "macos_ocr": {
-            "ready": platform.system() == "Darwin" and shutil.which("xcrun") is not None,
-            "requires": ["macOS", "xcrun", "Vision framework"],
+            "ready": platform.system() == "Darwin" and shutil.which("swift") is not None and pdftoppm is not None,
+            "requires": ["macOS", "swift", "pdftoppm", "Vision framework"],
             "fallback": "request a searchable PDF, original Word file, or clearer scans",
             "fallback_zh": "请提供带文字层PDF、原始Word或更清晰扫描件",
         },
         "cross_platform_ocr": {
             "ready": bool(
                 (shutil.which("ocrmypdf") and shutil.which("pdftotext"))
-                or (shutil.which("tesseract") and shutil.which("pdftoppm"))
+                or (shutil.which("tesseract") and pdftoppm)
             ),
             "requires": ["OCRmyPDF + pdftotext, or Tesseract + pdftoppm"],
             "fallback": "use macOS Vision when available, or request a searchable PDF/Word source",
@@ -79,6 +79,13 @@ def build_report() -> dict[str, object]:
             "fallback_zh": "请提供带文字层PDF或Word，否则将该PDF标记为未实质审阅",
         },
     }
+    if not is_public_profile:
+        optional["blind_evaluation"] = {
+            "ready": all(module_available(name) for name in ("docx", "lxml", "PIL")),
+            "requires": ["python-docx", "lxml", "Pillow"],
+            "fallback": "skip synthetic document rendering; core review remains available",
+            "fallback_zh": "跳过模拟文档渲染，核心审阅仍可使用",
+        }
     core_ready = python_ready and all(item["ready"] for item in data_checks.values())
     errors = []
     if not python_ready:

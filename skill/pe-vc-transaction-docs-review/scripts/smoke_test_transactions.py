@@ -167,7 +167,12 @@ def project_result(path: Path, anonymize: bool = False) -> dict:
     elif attempted and extraction_summary["text_success"] == 0:
         critical_failures.append("no document text was extractable; OCR/manual review is required")
     if document_map["input_errors"]:
-        critical_failures.extend(document_map["input_errors"])
+        for err in document_map["input_errors"]:
+            if anonymize and ": " in err:
+                prefix, _, _ = err.partition(": ")
+                critical_failures.append(f"{prefix}: redacted")
+            else:
+                critical_failures.append(err)
 
     if critical_failures:
         readiness = "not review-ready"

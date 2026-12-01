@@ -176,11 +176,33 @@ def validate_registry(data: dict, today: dt.date | None = None) -> dict[str, obj
 
 
 def title_anchor(title: str) -> str:
-    cleaned = re.sub(r"[《》（）()\s0-9—－-]", "", title)
+    without_parens = re.sub(r"（[^）]*）|\([^)]*\)", "", title)
+    head = re.split(r"[：:]", without_parens, maxsplit=1)[0]
+    cleaned = re.sub(r"[《》（）()：:，,、；;\s0-9—－-]", "", head)
+    if len(cleaned) < 4:
+        cleaned = re.sub(r"[《》（）()：:，,、；;\s0-9—－-]", "", without_parens)
     return cleaned[:8]
 
 
-def check_url(authority: dict, timeout: float) -> dict[str, object]:
+def _decode_html_body(body: bytes, content_type: str) -> str:
+    charset_match = re.search(r"charset=([A-Za-z0-9._-]+)", content_type, re.I)
+    candidates = []
+    if charset_match:
+        candidates.append(charset_match.group(1))
+    candidates.extend(["utf-8", "gb18030"])
+    for enc in candidates:
+        try:
+            return body.decode(enc)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return body.decode("utf-8", errors="ignore")
+
+
+def check_url(
+    authority: dict,
+    timeout: float,
+    allowlist: list[str] | None = None,
+) -> dict[str, object]:
     authority_id = str(authority.get("id", ""))
     url = str(authority.get("official_url", ""))
     request = urllib.request.Request(
@@ -216,11 +238,23 @@ def check_url(authority: dict, timeout: float) -> dict[str, object]:
             "http_status": None,
             "error": str(exc),
         }
+    final_host = urllib.parse.urlparse(final_url).hostname or ""
+    if allowlist and (not final_host or not official_hostname(final_host, allowlist)):
+        return {
+            "id": authority_id,
+            "url": url,
+            "final_url": final_url,
+            "http_status": status,
+            "reachable": False,
+            "check_status": "broken",
+            "error": f"redirected to non-official hostname: {final_host or 'empty'}",
+        }
     anchor = title_anchor(str(authority.get("title", "")))
     anchor_match: bool | None = None
     if "html" in content_type.lower():
-        decoded = body.decode("utf-8", errors="ignore")
-        anchor_match = bool(anchor and anchor in decoded)
+        decoded = _decode_html_body(body, content_type)
+        decoded_compact = re.sub(r"[《》（）()：:，,、；;\s—－-]", "", decoded)
+        anchor_match = bool(anchor and (anchor in decoded or anchor in decoded_compact))
     return {
         "id": authority_id,
         "url": url,
@@ -252,9 +286,13 @@ def refresh_report(
             report["errors"].append(f"unknown authority IDs: {missing}")
             report["ok"] = False
     checks: list[dict[str, object]] = []
+    allowlist = [str(domain) for domain in (data.get("official_domain_allowlist") or [])]
     if check_urls and authorities:
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-            futures = {executor.submit(check_url, authority, timeout): authority for authority in authorities}
+            futures = {
+                executor.submit(check_url, authority, timeout, allowlist): authority
+                for authority in authorities
+            }
             for future in concurrent.futures.as_completed(futures):
                 checks.append(future.result())
         checks.sort(key=lambda item: str(item["id"]))
